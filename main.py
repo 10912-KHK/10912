@@ -1,5 +1,6 @@
 
 
+
 import streamlit as st
 from pathlib import Path
 import requests
@@ -20,36 +21,65 @@ st.markdown("""
       radial-gradient(circle at 15% 15%, rgba(73,45,135,.45), transparent 28%),
       radial-gradient(circle at 85% 20%, rgba(20,83,150,.35), transparent 30%),
       linear-gradient(145deg, #05091c 0%, #101238 52%, #070b20 100%);
-    color: white;
 }
 .block-container { max-width: 1500px; padding-top: 1.2rem; padding-bottom: 2rem; }
 h1 { text-align:center; color:#f5f4ff !important; font-weight:900 !important; }
 .subtitle { text-align:center; color:#d9e5ff; font-size:1.08rem; margin-top:-8px; margin-bottom:22px; }
-[data-testid="stVerticalBlockBorderWrapper"] {
-    background: #fbfaff; border: 2px solid #6654db; border-radius: 18px;
-    padding: 12px 14px 10px 14px; box-shadow: 0 5px 18px rgba(0,0,0,.35);
+
+/* 문제 카드 배경과 글자색 */
+[class*="st-key-question-card-"] {
+    background: #fbfaff !important;
+    border: 2px solid #6654db !important;
+    border-radius: 18px !important;
+    padding: 14px 14px 12px 14px !important;
+    box-shadow: 0 5px 18px rgba(0,0,0,.35);
 }
-[data-testid="stVerticalBlockBorderWrapper"] p,
-[data-testid="stVerticalBlockBorderWrapper"] label,
-[data-testid="stVerticalBlockBorderWrapper"] h3,
-[data-testid="stVerticalBlockBorderWrapper"] h4 { color: #151526 !important; }
+[class*="st-key-question-card-"] p,
+[class*="st-key-question-card-"] label,
+[class*="st-key-question-card-"] [data-testid="stMarkdownContainer"],
+[class*="st-key-question-card-"] [data-testid="stMarkdownContainer"] p,
+[class*="st-key-question-card-"] [data-testid="stMarkdownContainer"] strong,
+[class*="st-key-question-card-"] [data-testid="stRadio"] label,
+[class*="st-key-question-card-"] [data-testid="stCaptionContainer"] {
+    color: #17172b !important;
+}
 .question-tag {
     display:inline-block; background:linear-gradient(90deg,#5127a8,#5144d8);
-    color:white; border-radius:20px; padding:5px 13px; font-weight:800;
+    color:#ffffff !important; border-radius:20px; padding:5px 13px; font-weight:800;
     margin-bottom:8px; font-size:.95rem;
 }
-.question-text { color:#151526; font-size:1.02rem; font-weight:750; line-height:1.48; min-height:74px; }
-.stButton > button {
-    background:linear-gradient(90deg,#1678e8,#2675d9); color:white; border:0;
-    border-radius:24px; font-weight:800; min-height:42px; width:100%;
+.question-text {
+    color:#17172b !important;
+    font-size:1.02rem;
+    font-weight:750;
+    line-height:1.48;
+    min-height:74px;
 }
-.stButton > button:hover { background:linear-gradient(90deg,#398ff4,#4b8df0); color:white; border:0; }
-[data-testid="stRadio"] { color:#151526 !important; }
+[class*="st-key-question-card-"] .stButton > button {
+    background:linear-gradient(90deg,#1678e8,#2675d9) !important;
+    color:#ffffff !important;
+    border:0 !important;
+    border-radius:24px !important;
+    font-weight:800 !important;
+    min-height:42px;
+    width:100%;
+}
+[class*="st-key-question-card-"] .stButton > button:hover {
+    background:linear-gradient(90deg,#398ff4,#4b8df0) !important;
+    color:#ffffff !important;
+}
 .finish-card {
-    min-height:450px; border:2px solid #7757e9; border-radius:18px; padding:28px 16px;
-    text-align:center; color:white;
+    min-height:450px;
+    border:2px solid #7757e9;
+    border-radius:18px;
+    padding:28px 16px;
+    text-align:center;
+    color:white;
     background:radial-gradient(circle at 50% 30%, #292c69, #090f2d 72%);
-    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
 }
 .finish-card h2 { color:#ffe27a; font-size:1.8rem; }
 .finish-card p { color:#fff; font-weight:700; }
@@ -61,10 +91,13 @@ h1 { text-align:center; color:#f5f4ff !important; font-weight:900 !important; }
 """, unsafe_allow_html=True)
 
 st.markdown("# 🚀 신비로운 우주 천체 탐험 퀴즈")
-st.markdown('<div class="subtitle">우주의 놀라운 비밀을 맞혀보세요!</div>', unsafe_allow_html=True)
+st.markdown(
+    '<div class="subtitle">우주의 놀라운 비밀을 맞혀보세요!</div>',
+    unsafe_allow_html=True
+)
 
 
-# 이미지 파일 출력 함수
+# 이미지 파일 확인
 def show_local_image(filename, caption=None):
     image_path = ASSET_DIR / filename
 
@@ -74,12 +107,16 @@ def show_local_image(filename, caption=None):
         return
 
     try:
-        st.image(str(image_path), caption=caption, use_container_width=True)
+        st.image(
+            str(image_path),
+            caption=caption,
+            use_container_width=True
+        )
     except Exception:
         st.error(f"이미지를 표시하지 못했습니다: {filename}")
 
 
-# 화성 이미지 출력 함수
+# 화성 이미지 출력
 def show_mars_image(url):
     try:
         response = requests.get(
@@ -89,7 +126,9 @@ def show_mars_image(url):
         )
         response.raise_for_status()
 
-        image = Image.open(BytesIO(response.content)).convert("RGB")
+        image = Image.open(
+            BytesIO(response.content)
+        ).convert("RGB")
 
         st.image(
             image,
@@ -98,9 +137,13 @@ def show_mars_image(url):
         )
 
     except Exception:
-        st.warning("화성 사진을 불러오지 못했습니다. 아래 NASA 원본 페이지에서 확인할 수 있어요.")
+        st.warning(
+            "화성 사진을 불러오지 못했습니다. "
+            "아래 NASA 원본 페이지에서 확인할 수 있어요."
+        )
         st.markdown(
-            "[NASA 화성 석양 사진 보기](https://science.nasa.gov/resource/sunset-at-mars-gale-crater-curiosity/)"
+            "[NASA 화성 석양 사진 보기]"
+            "(https://science.nasa.gov/resource/sunset-at-mars-gale-crater-curiosity/)"
         )
 
 
@@ -119,7 +162,7 @@ questions = [
         ],
         "answer": "스테파니손 2-18",
         "reason": "스테파니손 2-18은 관측된 별 중 가장 거대한 별 후보로 꼽히는 붉은 초거성입니다. 다만 크기 추정에는 불확실성이 있습니다.",
-        "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습입니다."
+        "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습."
     },
 
     # 2번
@@ -197,7 +240,7 @@ if "selected" not in st.session_state:
 def render_question(i):
     item = questions[i]
 
-    with st.container(border=True):
+    with st.container(key=f"question-card-{i}"):
 
         st.markdown(
             f'<span class="question-tag">문제 {i + 1} / 5</span>',
@@ -241,7 +284,6 @@ def render_question(i):
 
             if st.session_state.answers[i] == item["answer"]:
                 st.success("⭕ 정답입니다!")
-
             else:
                 st.error(
                     f"❌ 정답은 **{item['answer']}**입니다."
@@ -257,7 +299,7 @@ def render_question(i):
             st.info(item["background"])
 
 
-# 첫 번째 줄: 1~3번
+# 3열 x 2행 카드 배치
 row1 = st.columns(3, gap="medium")
 
 for col, i in zip(row1, range(3)):
@@ -265,7 +307,6 @@ for col, i in zip(row1, range(3)):
         render_question(i)
 
 
-# 두 번째 줄: 4~5번
 row2 = st.columns(3, gap="medium")
 
 for col, i in zip(row2, range(3, 5)):
