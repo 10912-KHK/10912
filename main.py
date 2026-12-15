@@ -1,284 +1,180 @@
 
 import streamlit as st
-import requests
-from PIL import Image
-from io import BytesIO
+from pathlib import Path
 
-# 페이지 설정
-st.set_page_config(
-    page_title="우주 천체 탐험 퀴즈",
-    layout="centered"
-)
+st.set_page_config(page_title="우주 천체 탐험 퀴즈", layout="wide")
 
-st.title("🚀 신비로운 우주 천체 탐험 퀴즈")
-st.caption("우주의 놀라운 비밀을 맞혀보세요!")
+ASSET = Path(__file__).parent / "assets"
 
+st.markdown("""
+<style>
+.stApp {
+    background:
+      radial-gradient(circle at 15% 15%, rgba(73,45,135,.45), transparent 28%),
+      radial-gradient(circle at 85% 20%, rgba(20,83,150,.35), transparent 30%),
+      linear-gradient(145deg, #05091c 0%, #101238 52%, #070b20 100%);
+    color: white;
+}
+.block-container { max-width: 1500px; padding-top: 1.2rem; padding-bottom: 2rem; }
+h1 { text-align:center; color:#f5f4ff !important; font-weight:900 !important; }
+.subtitle { text-align:center; color:#d9e5ff; font-size:1.08rem; margin-top:-8px; margin-bottom:22px; }
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background: #fbfaff;
+    border: 2px solid #6654db;
+    border-radius: 18px;
+    padding: 12px 14px 10px 14px;
+    box-shadow: 0 5px 18px rgba(0,0,0,.35);
+}
+[data-testid="stVerticalBlockBorderWrapper"] p,
+[data-testid="stVerticalBlockBorderWrapper"] label,
+[data-testid="stVerticalBlockBorderWrapper"] h3,
+[data-testid="stVerticalBlockBorderWrapper"] h4 {
+    color: #151526 !important;
+}
+.question-tag {
+    display:inline-block; background:linear-gradient(90deg,#5127a8,#5144d8);
+    color:white; border-radius:20px; padding:5px 13px; font-weight:800;
+    margin-bottom:8px; font-size: .95rem;
+}
+.question-text { color:#151526; font-size:1.02rem; font-weight:750; line-height:1.48; min-height:74px; }
+.stButton > button {
+    background: linear-gradient(90deg,#1678e8,#2675d9);
+    color:white; border:0; border-radius:24px; font-weight:800;
+    min-height:42px; width:100%;
+}
+.stButton > button:hover { background:linear-gradient(90deg,#398ff4,#4b8df0); color:white; border:0; }
+[data-testid="stRadio"] { color:#151526 !important; }
+.answer-note { color:#17172a; background:#eeeaff; border-left:4px solid #6c52d8; padding:10px; border-radius:8px; }
+.finish-card {
+    min-height:450px; border:2px solid #7757e9; border-radius:18px; padding:28px 16px;
+    text-align:center; color:white;
+    background: radial-gradient(circle at 50% 30%, #292c69, #090f2d 72%);
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+}
+.finish-card h2 { color:#ffe27a; font-size:1.8rem; }
+.finish-card p { color:#fff; font-weight:700; }
+.score { font-size:2.6rem; color:#ffdc62; font-weight:900; }
+@media (max-width: 800px) {
+  .block-container { padding-left: .6rem; padding-right: .6rem; }
+}
+</style>
+""", unsafe_allow_html=True)
 
-# 이미지 출력 함수
-def show_image(url, caption, fallback_url=None):
-    try:
-        response = requests.get(
-            url,
-            timeout=15,
-            headers={"User-Agent": "Mozilla/5.0"}
-        )
-        response.raise_for_status()
+st.markdown("# 🚀 신비로운 우주 천체 탐험 퀴즈")
+st.markdown('<div class="subtitle">우주의 놀라운 비밀을 맞혀보세요!</div>', unsafe_allow_html=True)
 
-        img = Image.open(BytesIO(response.content))
-        img.verify()
-
-        response = requests.get(
-            url,
-            timeout=15,
-            headers={"User-Agent": "Mozilla/5.0"}
-        )
-        response.raise_for_status()
-
-        img = Image.open(BytesIO(response.content)).convert("RGB")
-
-        st.image(
-            img,
-            caption=caption,
-            use_container_width=True
-        )
-
-    except Exception:
-        # 대체 이미지가 있으면 사용
-        if fallback_url:
-            try:
-                response = requests.get(
-                    fallback_url,
-                    timeout=15,
-                    headers={"User-Agent": "Mozilla/5.0"}
-                )
-                response.raise_for_status()
-
-                img = Image.open(
-                    BytesIO(response.content)
-                ).convert("RGB")
-
-                st.image(
-                    img,
-                    caption=caption,
-                    use_container_width=True
-                )
-                return
-
-            except Exception:
-                pass
-
-        st.warning("이미지를 불러오지 못했습니다.")
-        st.markdown(f"[사진 원본 보기]({url})")
-
-
-# 퀴즈 데이터
-quiz_data = [
-
-    # 1번
+questions = [
     {
-        "question": "방패자리 방향에 있는 거대한 붉은 초거성입니다. 태양계 중심에 놓는다면 표면이 토성 궤도 부근까지 뻗을 수 있을 정도로 거대한 이 별은 무엇일까요?",
-        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Stephenson_2-18_and_its_surroundings.png/1280px-Stephenson_2-18_and_its_surroundings.png",
-        "fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Stephenson_2-18_and_its_surroundings.png",
-        "options": [
-            "베텔게우스",
-            "안타레스",
-            "스테파니손 2-18",
-            "VY 캔니스 마요리스"
-        ],
-        "answer": "스테파니손 2-18",
-        "reason": "스테파니손 2-18은 관측된 별 중 가장 거대한 별 후보로 꼽히는 붉은 초거성입니다. 다만 크기 추정에는 불확실성이 있습니다.",
-        "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습입니다."
+        "q":"방패자리 방향에 있는 거대한 붉은 초거성입니다. 태양계 중심에 놓는다면 표면이 토성 궤도 부근까지 뻗을 수 있을 정도로 거대한 이 별은 무엇일까요?",
+        "image":"question1.webp",
+        "options":["베텔게우스","안타레스","스테파니손 2-18","VY 캔니스 마요리스"],
+        "answer":"스테파니손 2-18",
+        "reason":"스테파니손 2-18은 관측된 별 중 가장 거대한 별 후보로 꼽히는 붉은 초거성입니다. 다만 크기 추정에는 불확실성이 있습니다.",
+        "background":"✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습."
     },
-
-    # 2번
     {
-        "question": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Proxima_Centauri.jpg",
-        "options": [
-            "① 시리우스",
-            "② 프록시마 센타우리",
-            "③ 알파 센타우리 A",
-            "④ 베텔게우스"
-        ],
-        "answer": "② 프록시마 센타우리",
-        "reason": "프록시마 센타우리는 지구에서 약 4.24광년 떨어져 있어. 빛의 속도로 이동해도 4년이 넘게 걸리는 거리야.",
-        "background": "✨ 우주 배경지식: 프록시마 센타우리는 태양보다 작고 어두운 적색왜성이야. 그림에는 이 별 주위를 도는 행성 프록시마 b도 표현되어 있어."
+        "q":"태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
+        "image":"question2.webp",
+        "options":["① 시리우스","② 프록시마 센타우리","③ 알파 센타우리 A","④ 베텔게우스"],
+        "answer":"② 프록시마 센타우리",
+        "reason":"프록시마 센타우리는 지구에서 약 4.24광년 떨어져 있어. 빛의 속도로 이동해도 4년이 넘게 걸리는 거리야.",
+        "background":"✨ 우주 배경지식: 프록시마 센타우리는 태양보다 작고 어두운 적색왜성이야. 그림에는 이 별 주위를 도는 행성 프록시마 b도 표현되어 있어."
     },
-
-    # 3번
     {
-        "question": "태양 질량의 수십억 배를 훨씬 넘는 엄청난 질량을 가진 것으로 추정되는 초대질량 블랙홀은 무엇일까요?",
-        "image": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Ton618.png",
-        "options": [
-            "궁수자리 A*",
-            "M87 블랙홀",
-            "시그너스 X-1",
-            "TON 618"
-        ],
-        "answer": "TON 618",
-        "reason": "TON 618은 매우 거대한 질량을 가진 초대질량 블랙홀입니다.",
-        "background": "✨ 우주 배경지식: TON 618은 블랙홀 주변의 가스가 강한 빛을 내뿜는 퀘이사 형태로 발견되었습니다. 블랙홀 자체는 빛을 내지 않지만 주변 물질은 매우 밝게 빛날 수 있습니다."
+        "q":"태양 질량의 수십억 배를 훨씬 넘는 엄청난 질량을 가진 것으로 추정되는 초대질량 블랙홀은 무엇일까요?",
+        "image":"question3.webp",
+        "options":["궁수자리 A*","M87 블랙홀","시그너스 X-1","TON 618"],
+        "answer":"TON 618",
+        "reason":"TON 618은 매우 거대한 질량을 가진 초대질량 블랙홀입니다.",
+        "background":"✨ 우주 배경지식: TON 618은 블랙홀 주변의 가스가 강한 빛을 내뿜는 퀘이사 형태로 발견되었습니다. 블랙홀 자체는 빛을 내지 않지만 주변 물질은 매우 밝게 빛날 수 있습니다."
     },
-
-    # 4번
     {
-        "question": "허블과 제임스 웹 우주망원경이 포착한 경이로운 우주 풍경 중 하나인 '창조의 기둥(Pillars of Creation)'입니다. 이 거대한 기둥은 주로 무엇으로 이루어져 있을까요?",
-        "image": "https://images-assets.nasa.gov/image/PIA04200/PIA04200~orig.jpg",
-        "options": [
-            "고온의 플라즈마와 철 입자",
-            "액체 메테인과 얼음 결정",
-            "차가운 수소 가스와 우주 먼지",
-            "산소 가스와 규산염 암석"
-        ],
-        "answer": "차가운 수소 가스와 우주 먼지",
-        "reason": "창조의 기둥은 차가운 가스와 성간 먼지들이 모여 있는 곳으로, 내부에서는 새로운 별들이 태어납니다.",
-        "background": "✨ 우주 배경지식: 이 거대한 가스 기둥들의 길이는 수 광년에 이릅니다. 제임스 웹 망원경은 적외선 관측을 통해 두터운 먼지 기둥 내부의 아기 별들을 관측했습니다."
+        "q":"허블과 제임스 웹 우주망원경이 포착한 경이로운 우주 풍경 중 하나인 '창조의 기둥(Pillars of Creation)'입니다. 이 거대한 기둥은 주로 무엇으로 이루어져 있을까요?",
+        "image":"question4.webp",
+        "options":["고온의 플라즈마와 철 입자","액체 메테인과 얼음 결정","차가운 수소 가스와 우주 먼지","산소 가스와 규산염 암석"],
+        "answer":"차가운 수소 가스와 우주 먼지",
+        "reason":"창조의 기둥은 차가운 가스와 성간 먼지들이 모여 있는 곳으로, 내부에서는 새로운 별들이 태어납니다.",
+        "background":"✨ 우주 배경지식: 이 거대한 가스 기둥들의 길이는 수 광년에 이릅니다. 제임스 웹 망원경은 적외선 관측을 통해 두터운 먼지 기둥 내부의 아기 별들을 관측했습니다."
     },
-
-    # 5번 - 마지막 문제
     {
-        "question": "지구의 석양은 붉은빛을 띤다. 그렇다면 화성의 석양은 어떤 색일까?",
-
-        # 문제 화면: 지구의 석양
-        "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/44000/44267/ISS023-E-57948_lrg.jpg?fit=clip&h=1200&w=1920",
-
-        # 정답 확인 후 해설 화면: 화성의 석양
-        "explanation_image": "https://images-assets.nasa.gov/image/PIA19401/PIA19401~orig.jpg",
-
-        "options": [
-            "① 붉은색",
-            "② 푸른색",
-            "③ 초록색",
-            "④ 보라색"
-        ],
-        "answer": "② 푸른색",
-        "reason": "화성에서는 대기 중 먼지가 햇빛을 산란시키는 방식이 지구와 달라서, 해가 질 때 태양 주변이 푸른빛으로 보일 수 있어.",
-        "background": "✨ 우주 배경지식: NASA의 큐리오시티 탐사선이 화성 표면에서 실제로 촬영한 석양이야. 화성에서는 푸른빛이 태양 주변에 더 가까이 모여 보이는 독특한 현상이 나타나."
+        "q":"지구의 석양은 붉은빛을 띤다. 그렇다면 화성의 석양은 어떤 색일까?",
+        "image":"question5_earth.webp",
+        "options":["① 붉은색","② 푸른색","③ 초록색","④ 보라색"],
+        "answer":"② 푸른색",
+        "reason":"화성에서는 대기 중 먼지가 햇빛을 산란시키는 방식이 지구와 달라서, 해가 질 때 태양 주변이 푸른빛으로 보일 수 있어.",
+        "background":"✨ 우주 배경지식: NASA의 큐리오시티 탐사선이 화성 표면에서 실제로 촬영한 석양이야. 화성에서는 푸른빛이 태양 주변에 더 가까이 모여 보이는 독특한 현상이 나타나.",
+        "mars_image":"https://images-assets.nasa.gov/image/PIA19401/PIA19401~orig.jpg"
     }
 ]
 
+if "answers" not in st.session_state:
+    st.session_state.answers = {}
+if "selected" not in st.session_state:
+    st.session_state.selected = {}
 
-# 세션 상태 초기화
-if "game_state" not in st.session_state:
-    st.session_state.game_state = {
-        "current_idx": 0,
-        "score": 0,
-        "submitted": False,
-        "scored_questions": set()
-    }
+def render_question(i):
+    item = questions[i]
+    with st.container(border=True):
+        st.markdown(f'<span class="question-tag">문제 {i+1} / 5</span>', unsafe_allow_html=True)
+        st.markdown(f'<div class="question-text">{item["q"]}</div>', unsafe_allow_html=True)
+        st.image(str(ASSET / item["image"]), use_container_width=True)
+        key = f"choice_{i}"
+        selected = st.radio(
+            "정답을 선택하세요:",
+            item["options"],
+            key=key,
+            index=None,
+            disabled=i in st.session_state.answers,
+            label_visibility="collapsed"
+        )
+        st.session_state.selected[i] = selected
 
-state = st.session_state.game_state
-idx = state["current_idx"]
-
-
-# 퀴즈 진행
-if idx < len(quiz_data):
-
-    current = quiz_data[idx]
-
-    st.divider()
-    st.subheader(f"🚀 문제 {idx + 1} / {len(quiz_data)}")
-
-    # 문제 설명
-    st.markdown(f"### {current['question']}")
-
-    # 문제 사진
-    show_image(
-        current["image"],
-        "🔭 천체 이미지",
-        current.get("fallback")
-    )
-
-    st.divider()
-
-    # 선택지
-    choice = st.radio(
-        "정답을 선택하세요:",
-        current["options"],
-        key=f"radio_{idx}",
-        disabled=state["submitted"]
-    )
-
-    # 정답 확인
-    if not state["submitted"]:
-
-        if st.button(
-            "정답 확인하기",
-            key=f"submit_{idx}",
-            use_container_width=True
-        ):
-
-            state["submitted"] = True
-
-            if choice == current["answer"]:
-                if idx not in state["scored_questions"]:
-                    state["score"] += 1
-                    state["scored_questions"].add(idx)
-
-            st.rerun()
-
-    # 정답 확인 후
-    if state["submitted"]:
-
-        st.divider()
-
-        if choice == current["answer"]:
-            st.success("⭕ 정답입니다!")
+        if i not in st.session_state.answers:
+            if st.button("정답 확인하기", key=f"submit_{i}", use_container_width=True):
+                if selected is None:
+                    st.warning("선지를 먼저 선택해 주세요.")
+                else:
+                    st.session_state.answers[i] = selected
+                    st.rerun()
         else:
-            st.error(
-                f"❌ 오답입니다! 정답은 **{current['answer']}**입니다."
-            )
+            if st.session_state.answers[i] == item["answer"]:
+                st.success("⭕ 정답입니다!")
+            else:
+                st.error(f"❌ 정답은 **{item['answer']}**입니다.")
+            st.markdown("**📖 정답 해설**")
+            st.write(item["reason"])
+            if i == 4:
+                st.image(item["mars_image"], caption="화성의 푸른 석양", use_container_width=True)
+            st.info(item["background"])
 
-        st.markdown("### 📖 정답 해설")
-        st.write(current["reason"])
+# 3열 x 2행 카드 배치
+row1 = st.columns(3, gap="medium")
+for col, i in zip(row1, range(3)):
+    with col:
+        render_question(i)
 
-        # 5번에서만 해설용 화성 사진 출력
-        if current.get("explanation_image"):
-            show_image(
-                current["explanation_image"],
-                "🔴 화성의 푸른 석양"
-            )
+row2 = st.columns(3, gap="medium")
+for col, i in zip(row2, range(3, 5)):
+    with col:
+        render_question(i)
 
-        st.info(current["background"])
-
-        st.divider()
-
-        # 다음 문제
-        if st.button(
-            "다음 문제로 이동 ➡️",
-            key=f"next_{idx}",
-            use_container_width=True
-        ):
-
-            state["current_idx"] += 1
-            state["submitted"] = False
-
-            st.rerun()
-
-
-# 모든 문제 완료
-else:
-
-    st.balloons()
-
-    st.title("🌌 우주 탐험 완료!")
-    st.success("모든 문제를 해결하셨습니다!")
-
-    st.metric(
-        label="최종 획득 점수",
-        value=f"{state['score']} / {len(quiz_data)}"
-    )
-
-    if st.button(
-        "다시 도전하기 🔄",
-        use_container_width=True
-    ):
-
-        st.session_state.game_state = {
-            "current_idx": 0,
-            "score": 0,
-            "submitted": False,
-            "scored_questions": set()
-        }
-
+with row2[2]:
+    score = sum(st.session_state.answers.get(i) == q["answer"] for i, q in enumerate(questions))
+    completed = len(st.session_state.answers) == len(questions)
+    st.markdown(f"""
+    <div class="finish-card">
+      <div style="font-size:3rem">🏆</div>
+      <h2>우주 탐험 완료!</h2>
+      <p>{'모든 문제를 해결하셨습니다!' if completed else '모든 문제에 도전해 보세요!'}</p>
+      <div style="border:1px solid #4d72d7;border-radius:18px;padding:18px 30px;margin:20px 0;background:#080f2c;">
+        <p>최종 획득 점수</p>
+        <div class="score">{score} / 5</div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
+    if st.button("다시 도전하기 🔄", use_container_width=True):
+        st.session_state.answers = {}
+        st.session_state.selected = {}
+        for i in range(5):
+            st.session_state.pop(f"choice_{i}", None)
         st.rerun()
