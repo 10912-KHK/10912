@@ -1,6 +1,4 @@
 
-
-
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFilter
 from io import BytesIO
@@ -27,7 +25,6 @@ st.caption("우주의 놀라운 비밀을 맞혀보세요!")
 def make_image(kind, width=1000, height=560):
     random.seed(42)
 
-    # 배경색
     backgrounds = {
         "red_star": ((5, 5, 20), (55, 5, 12)),
         "proxima": ((2, 5, 20), (12, 15, 45)),
@@ -42,7 +39,6 @@ def make_image(kind, width=1000, height=560):
     img = Image.new("RGB", (width, height))
     draw = ImageDraw.Draw(img)
 
-    # 세로 그라데이션
     for y in range(height):
         t = y / height
         color = tuple(
@@ -51,7 +47,7 @@ def make_image(kind, width=1000, height=560):
         )
         draw.line((0, y, width, y), fill=color)
 
-    # 별 그리기
+    # 별
     if kind in ["red_star", "proxima", "blackhole", "venus"]:
         for _ in range(180):
             x = random.randint(0, width)
@@ -63,44 +59,79 @@ def make_image(kind, width=1000, height=560):
                 fill=(brightness, brightness, brightness)
             )
 
-    # 붉은 초거성
+    # 1번: 붉은 초거성 이미지 (교체)
     if kind == "red_star":
         cx, cy = 500, 280
 
+        # 별 주변의 넓은 붉은 가스층
         glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         gd = ImageDraw.Draw(glow)
 
-        for r in range(230, 50, -8):
-            alpha = max(5, 100 - r // 3)
+        for r in range(290, 80, -5):
+            alpha = max(3, int(65 * (1 - r / 330)))
             gd.ellipse(
                 (cx-r, cy-r, cx+r, cy+r),
-                fill=(255, 45, 5, alpha)
+                fill=(255, 45, 15, alpha)
             )
 
-        glow = glow.filter(ImageFilter.GaussianBlur(30))
+        glow = glow.filter(ImageFilter.GaussianBlur(45))
         img = Image.alpha_composite(img.convert("RGBA"), glow)
         draw = ImageDraw.Draw(img)
 
+        # 불규칙한 별 표면
         draw.ellipse(
-            (cx-145, cy-145, cx+145, cy+145),
-            fill=(190, 35, 12)
-        )
-        draw.ellipse(
-            (cx-125, cy-125, cx+125, cy+125),
-            fill=(245, 75, 20)
+            (cx-190, cy-170, cx+190, cy+170),
+            fill=(135, 25, 12)
         )
 
-        for _ in range(100):
-            x = random.randint(cx-120, cx+120)
-            y = random.randint(cy-120, cy+120)
+        draw.ellipse(
+            (cx-175, cy-160, cx+175, cy+160),
+            fill=(205, 48, 15)
+        )
+
+        # 표면의 밝고 어두운 영역
+        for _ in range(180):
+            x = random.randint(cx-165, cx+165)
+            y = random.randint(cy-150, cy+150)
+
+            if ((x-cx)/175)**2 + ((y-cy)/160)**2 <= 1:
+                r = random.randint(5, 25)
+                shade = random.choice([
+                    (255, 100, 35, 150),
+                    (255, 145, 55, 130),
+                    (120, 20, 10, 100),
+                    (245, 70, 20, 120)
+                ])
+
+                draw.ellipse(
+                    (x-r, y-r, x+r, y+r),
+                    fill=shade
+                )
+
+        # 별 표면의 빛나는 가장자리
+        draw.arc(
+            (cx-190, cy-170, cx+190, cy+170),
+            start=200,
+            end=340,
+            fill=(255, 120, 55),
+            width=5
+        )
+
+        # 주변으로 퍼지는 가스 구조
+        for _ in range(35):
+            x = random.randint(cx-280, cx+280)
+            y = random.randint(cy-220, cy+220)
+            r = random.randint(8, 30)
+
             draw.ellipse(
-                (x, y, x+random.randint(3, 12), y+random.randint(3, 12)),
-                fill=(255, random.randint(80, 180), 30)
+                (x-r, y-r//2, x+r, y+r//2),
+                fill=(150, 35, 25, 65)
             )
 
-    # 프록시마 센타우리 직접 제작 삽화
+        img = img.filter(ImageFilter.GaussianBlur(1))
+
+    # 프록시마 센타우리
     elif kind == "proxima":
-        # 별빛
         cx, cy = 300, 260
 
         glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -125,7 +156,6 @@ def make_image(kind, width=1000, height=560):
             fill=(255, 110, 65)
         )
 
-        # 행성 궤도
         draw.arc(
             (180, 100, 850, 470),
             start=0,
@@ -134,7 +164,6 @@ def make_image(kind, width=1000, height=560):
             width=2
         )
 
-        # 행성
         draw.ellipse(
             (730, 330, 870, 470),
             fill=(65, 75, 100)
@@ -148,7 +177,6 @@ def make_image(kind, width=1000, height=560):
     elif kind == "blackhole":
         cx, cy = 500, 280
 
-        # 강착 원반
         draw.ellipse(
             (170, 185, 830, 375),
             fill=(150, 65, 20)
@@ -170,7 +198,7 @@ def make_image(kind, width=1000, height=560):
             fill=(0, 0, 0)
         )
 
-    # 금성 문제용 일반 우주 배경
+    # 금성
     elif kind == "venus":
         draw.ellipse(
             (390, 150, 610, 370),
@@ -183,19 +211,16 @@ def make_image(kind, width=1000, height=560):
 
     # 지구 석양
     elif kind == "earth_sunset":
-        # 태양
         draw.ellipse(
             (430, 250, 570, 390),
             fill=(255, 235, 170)
         )
 
-        # 수평선
         draw.rectangle(
             (0, 390, width, height),
             fill=(15, 35, 65)
         )
 
-        # 석양빛 반사
         for i in range(15):
             y = 395 + i * 9
             draw.line(
@@ -204,7 +229,6 @@ def make_image(kind, width=1000, height=560):
                 width=3
             )
 
-        # 구름
         for _ in range(35):
             x = random.randint(0, width)
             y = random.randint(300, 430)
@@ -215,7 +239,6 @@ def make_image(kind, width=1000, height=560):
 
     # 화성 석양
     elif kind == "mars_sunset":
-        # 화성 지평선
         draw.polygon(
             [
                 (0, 390), (180, 350), (340, 385),
@@ -225,7 +248,6 @@ def make_image(kind, width=1000, height=560):
             fill=(85, 55, 42)
         )
 
-        # 푸른빛을 띠는 태양 주변
         glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
         gd = ImageDraw.Draw(glow)
 
@@ -244,7 +266,6 @@ def make_image(kind, width=1000, height=560):
             fill=(220, 225, 255)
         )
 
-    # 이미지 바이트로 변환
     output = BytesIO()
     img.convert("RGB").save(output, format="PNG")
     output.seek(0)
@@ -358,7 +379,6 @@ if idx < len(quiz_data):
     st.divider()
     st.subheader(f"🚀 문제 {idx + 1} / {len(quiz_data)}")
 
-    # 문제
     st.markdown(f"### {current['question']}")
 
     # 문제 사진은 정답 확인 전후 모두 표시
@@ -370,7 +390,6 @@ if idx < len(quiz_data):
 
     st.divider()
 
-    # 선택지
     choice = st.radio(
         "정답을 선택하세요:",
         current["options"],
@@ -378,7 +397,6 @@ if idx < len(quiz_data):
         disabled=state["submitted"]
     )
 
-    # 정답 확인
     if not state["submitted"]:
 
         if st.button(
@@ -396,7 +414,6 @@ if idx < len(quiz_data):
 
             st.rerun()
 
-    # 정답 공개 및 해설
     if state["submitted"]:
 
         st.divider()
@@ -411,7 +428,6 @@ if idx < len(quiz_data):
         st.markdown("### 📖 정답 해설")
         st.write(current["reason"])
 
-        # 배경지식
         st.info(current["background"])
 
         # 5번은 해설에서 화성 석양 이미지 표시
@@ -427,7 +443,6 @@ if idx < len(quiz_data):
 
         st.divider()
 
-        # 다음 문제
         if st.button(
             "다음 문제로 이동 ➡️",
             key=f"next_{idx}",
