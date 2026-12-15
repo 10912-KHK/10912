@@ -93,7 +93,7 @@ quiz_data = [
     # 2번
     {
         "question": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Proxima_Centauri.jpg",
         "options": [
             "① 시리우스",
             "② 프록시마 센타우리",
