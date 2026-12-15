@@ -20,7 +20,7 @@ quiz_data = [
     },
     
     {
-        "{
+        "
     "question": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
     "image": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Proxima_Centauri_by_ESO.jpg",
     "options": [
