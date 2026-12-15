@@ -44,7 +44,7 @@ quiz_data = [
     },
     {
         "question": "토성의 가장 큰 위성이자 태양계에서 두꺼운 대기를 가진 몇 안 되는 위성 중 하나인 이 천체는 놀랍게도 지표에 거대한 호수와 바다를 가지고 있습니다. 이 호수와 바다를 채우고 있는 액체의 주성분은 무엇일까요?",
-        "image": "https://science.nasa.gov/wp-content/uploads/2023/09/PIA22481.jpg",
+        "image": "https://science.nasa.gov/wp-content/uploads/2023/09/PIA06081.jpg",
         "options": ["액체 상태의 물", "액체 메테인과 에테인", "액체 암모니아", "용융된 규산염"],
         "answer": "액체 메테인과 에테인",
         "reason": "타이탄은 극도로 낮은 표면 온도 때문에 물 대신 메테인과 에테인이 액체 상태로 존재할 수 있습니다.",
