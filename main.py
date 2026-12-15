@@ -138,7 +138,13 @@ quiz_data = [
     # 5번 - 마지막 문제
     {
         "question": "지구의 석양은 붉은빛을 띤다. 그렇다면 화성의 석양은 어떤 색일까?",
-        "image": "https://images-assets.nasa.gov/image/PIA19401/PIA19401~orig.jpg",
+
+        # 문제 화면: 지구의 석양
+        "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/esd/eo/images/imagerecords/44000/44267/ISS023-E-57948_lrg.jpg?fit=clip&h=1200&w=1920",
+
+        # 정답 확인 후 해설 화면: 화성의 석양
+        "explanation_image": "https://images-assets.nasa.gov/image/PIA19401/PIA19401~orig.jpg",
+
         "options": [
             "① 붉은색",
             "② 푸른색",
@@ -225,6 +231,13 @@ if idx < len(quiz_data):
 
         st.markdown("### 📖 정답 해설")
         st.write(current["reason"])
+
+        # 5번에서만 해설용 화성 사진 출력
+        if current.get("explanation_image"):
+            show_image(
+                current["explanation_image"],
+                "🔴 화성의 푸른 석양"
+            )
 
         st.info(current["background"])
 
