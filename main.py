@@ -1,13 +1,9 @@
 
+
 import streamlit as st
 from PIL import Image, ImageDraw, ImageFilter
 from io import BytesIO
 import random
-import math
-
-# =====================================
-# 페이지 설정
-# =====================================
 
 st.set_page_config(
     page_title="우주 천체 탐험 퀴즈",
@@ -19,19 +15,17 @@ st.caption("우주의 놀라운 비밀을 맞혀보세요!")
 
 
 # =====================================
-# 직접 그리는 우주 이미지 함수
+# 직접 그리는 이미지 함수
 # =====================================
 
 def make_image(kind, width=1000, height=560):
     random.seed(42)
 
     backgrounds = {
-        "red_star": ((5, 5, 20), (55, 5, 12)),
+        "titan": ((25, 20, 20), (145, 90, 55)),
         "proxima": ((2, 5, 20), (12, 15, 45)),
-        "blackhole": ((2, 2, 15), (30, 5, 35)),
-        "venus": ((2, 5, 20), (15, 20, 45)),
-        "earth_sunset": ((30, 55, 100), (240, 105, 45)),
-        "mars_sunset": ((90, 75, 65), (185, 155, 130))
+        "earth": ((30, 55, 100), (240, 105, 45)),
+        "mars": ((90, 75, 65), (185, 155, 130))
     }
 
     top, bottom = backgrounds[kind]
@@ -39,6 +33,7 @@ def make_image(kind, width=1000, height=560):
     img = Image.new("RGB", (width, height))
     draw = ImageDraw.Draw(img)
 
+    # 배경 그라데이션
     for y in range(height):
         t = y / height
         color = tuple(
@@ -47,91 +42,59 @@ def make_image(kind, width=1000, height=560):
         )
         draw.line((0, y, width, y), fill=color)
 
-    # 별
-    if kind in ["red_star", "proxima", "blackhole", "venus"]:
+    # 타이탄: 정답을 직접 알려주지 않는 풍경
+    if kind == "titan":
+        # 흐릿한 대기와 지평선
+        haze = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        hd = ImageDraw.Draw(haze)
+
+        for r in range(400, 50, -15):
+            hd.ellipse(
+                (500-r, 180-r, 500+r, 180+r),
+                fill=(220, 150, 90, 5)
+            )
+
+        haze = haze.filter(ImageFilter.GaussianBlur(35))
+        img = Image.alpha_composite(img.convert("RGBA"), haze)
+        draw = ImageDraw.Draw(img)
+
+        # 먼 산
+        draw.polygon(
+            [(0, 350), (180, 230), (330, 350),
+             (520, 245), (760, 360), (1000, 250),
+             (1000, 560), (0, 560)],
+            fill=(75, 48, 38)
+        )
+
+        # 앞쪽 지형
+        draw.polygon(
+            [(0, 430), (250, 390), (500, 440),
+             (760, 385), (1000, 430),
+             (1000, 560), (0, 560)],
+            fill=(48, 35, 30)
+        )
+
+        # 지표의 바위
+        for _ in range(35):
+            x = random.randint(0, width)
+            y = random.randint(400, 540)
+            r = random.randint(5, 20)
+            draw.ellipse(
+                (x-r, y-r//2, x+r, y+r//2),
+                fill=(85, 60, 45)
+            )
+
+    # 프록시마 센타우리: 직접 제작한 상상도
+    elif kind == "proxima":
         for _ in range(180):
             x = random.randint(0, width)
             y = random.randint(0, height)
             r = random.choice([1, 1, 2, 3])
-            brightness = random.randint(130, 255)
             draw.ellipse(
                 (x-r, y-r, x+r, y+r),
-                fill=(brightness, brightness, brightness)
+                fill=(220, 220, 230)
             )
 
-    # 1번: 붉은 초거성 이미지 (교체)
-    if kind == "red_star":
-        cx, cy = 500, 280
-
-        # 별 주변의 넓은 붉은 가스층
-        glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
-        gd = ImageDraw.Draw(glow)
-
-        for r in range(290, 80, -5):
-            alpha = max(3, int(65 * (1 - r / 330)))
-            gd.ellipse(
-                (cx-r, cy-r, cx+r, cy+r),
-                fill=(255, 45, 15, alpha)
-            )
-
-        glow = glow.filter(ImageFilter.GaussianBlur(45))
-        img = Image.alpha_composite(img.convert("RGBA"), glow)
-        draw = ImageDraw.Draw(img)
-
-        # 불규칙한 별 표면
-        draw.ellipse(
-            (cx-190, cy-170, cx+190, cy+170),
-            fill=(135, 25, 12)
-        )
-
-        draw.ellipse(
-            (cx-175, cy-160, cx+175, cy+160),
-            fill=(205, 48, 15)
-        )
-
-        # 표면의 밝고 어두운 영역
-        for _ in range(180):
-            x = random.randint(cx-165, cx+165)
-            y = random.randint(cy-150, cy+150)
-
-            if ((x-cx)/175)**2 + ((y-cy)/160)**2 <= 1:
-                r = random.randint(5, 25)
-                shade = random.choice([
-                    (255, 100, 35, 150),
-                    (255, 145, 55, 130),
-                    (120, 20, 10, 100),
-                    (245, 70, 20, 120)
-                ])
-
-                draw.ellipse(
-                    (x-r, y-r, x+r, y+r),
-                    fill=shade
-                )
-
-        # 별 표면의 빛나는 가장자리
-        draw.arc(
-            (cx-190, cy-170, cx+190, cy+170),
-            start=200,
-            end=340,
-            fill=(255, 120, 55),
-            width=5
-        )
-
-        # 주변으로 퍼지는 가스 구조
-        for _ in range(35):
-            x = random.randint(cx-280, cx+280)
-            y = random.randint(cy-220, cy+220)
-            r = random.randint(8, 30)
-
-            draw.ellipse(
-                (x-r, y-r//2, x+r, y+r//2),
-                fill=(150, 35, 25, 65)
-            )
-
-        img = img.filter(ImageFilter.GaussianBlur(1))
-
-    # 프록시마 센타우리
-    elif kind == "proxima":
         cx, cy = 300, 260
 
         glow = Image.new("RGBA", (width, height), (0, 0, 0, 0))
@@ -166,51 +129,11 @@ def make_image(kind, width=1000, height=560):
 
         draw.ellipse(
             (730, 330, 870, 470),
-            fill=(65, 75, 100)
-        )
-        draw.ellipse(
-            (750, 340, 870, 460),
-            fill=(100, 110, 130)
-        )
-
-    # 블랙홀
-    elif kind == "blackhole":
-        cx, cy = 500, 280
-
-        draw.ellipse(
-            (170, 185, 830, 375),
-            fill=(150, 65, 20)
-        )
-        draw.ellipse(
-            (200, 205, 800, 355),
-            fill=(255, 155, 45)
-        )
-        draw.ellipse(
-            (270, 225, 730, 335),
-            fill=(255, 205, 100)
-        )
-        draw.ellipse(
-            (350, 190, 650, 370),
-            fill=(5, 5, 15)
-        )
-        draw.ellipse(
-            (380, 205, 620, 355),
-            fill=(0, 0, 0)
-        )
-
-    # 금성
-    elif kind == "venus":
-        draw.ellipse(
-            (390, 150, 610, 370),
-            fill=(125, 110, 95)
-        )
-        draw.ellipse(
-            (410, 160, 590, 350),
-            fill=(170, 145, 115)
+            fill=(85, 95, 115)
         )
 
     # 지구 석양
-    elif kind == "earth_sunset":
+    elif kind == "earth":
         draw.ellipse(
             (430, 250, 570, 390),
             fill=(255, 235, 170)
@@ -238,7 +161,7 @@ def make_image(kind, width=1000, height=560):
             )
 
     # 화성 석양
-    elif kind == "mars_sunset":
+    elif kind == "mars":
         draw.polygon(
             [
                 (0, 390), (180, 350), (340, 385),
@@ -279,20 +202,22 @@ def make_image(kind, width=1000, height=560):
 
 quiz_data = [
 
+    # 1번 - 타이탄의 비
     {
-        "question": "방패자리 방향에 있는 거대한 붉은 초거성입니다. 태양계 중심에 놓는다면 표면이 토성 궤도 부근까지 뻗을 수 있을 정도로 거대한 이 별은 무엇일까요?",
-        "image": "red_star",
+        "question": "지구가 아닌 다른 천체에도 비가 내린다. 토성의 위성 타이탄에서는 무엇이 비처럼 내릴까?",
+        "image": "titan",
         "options": [
-            "베텔게우스",
-            "안타레스",
-            "스테파니손 2-18",
-            "VY 캔니스 마요리스"
+            "① 액체 메테인",
+            "② 액체 질소",
+            "③ 황산",
+            "④ 액체 수소"
         ],
-        "answer": "스테파니손 2-18",
-        "reason": "스테파니손 2-18은 관측된 별 중 가장 거대한 별 후보로 꼽히는 붉은 초거성입니다. 다만 크기 추정에는 불확실성이 있습니다.",
-        "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 크기는 관측 자료를 바탕으로 추정합니다."
+        "answer": "① 액체 메테인",
+        "reason": "타이탄에서는 메테인이 증발하고 구름이 되어 비처럼 내리는 메테인 순환이 일어나.",
+        "background": "✨ 우주 배경지식: 타이탄은 지구처럼 구름, 비, 강, 호수가 존재하는 독특한 천체야. 다만 지구의 물 대신 메테인과 에테인이 순환하는 환경을 가지고 있어."
     },
 
+    # 2번 - 기존 문제 유지
     {
         "question": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
         "image": "proxima",
@@ -304,12 +229,13 @@ quiz_data = [
         ],
         "answer": "② 프록시마 센타우리",
         "reason": "프록시마 센타우리는 지구에서 약 4.24광년 떨어져 있어. 빛의 속도로 이동해도 4년이 넘게 걸리는 거리야.",
-        "background": "✨ 우주 배경지식: 프록시마 센타우리는 태양보다 작고 어두운 적색왜성이야. 위 그림은 별과 행성의 모습을 이해하기 쉽게 직접 그린 상상도야."
+        "background": "프록시마 센타우리는 태양보다 작고 어두운 적색왜성이야. 위 그림은 별과 행성의 모습을 이해하기 쉽게 직접 그린 상상도야."
     },
 
+    # 3번 - 기존 문제 유지
     {
-        "question": "태양 질량의 수백억 배에 달하는 것으로 추정되는 엄청난 질량을 가진 초대질량 블랙홀은 무엇일까요?",
-        "image": "blackhole",
+        "question": "태양 질량의 약 660억 배라는 상상을 초월하는 초거대 질량을 가졌으며, 사방으로 강력한 에너지를 토해내며 우주 최고 순위를 다투는 초대질량 블랙홀은 무엇일까요?",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Ton618.png",
         "options": [
             "궁수자리 A*",
             "M87 블랙홀",
@@ -318,26 +244,28 @@ quiz_data = [
         ],
         "answer": "TON 618",
         "reason": "TON 618은 매우 거대한 질량을 가진 초대질량 블랙홀입니다.",
-        "background": "✨ 우주 배경지식: TON 618은 블랙홀 주변의 가스가 강한 빛을 내뿜는 퀘이사 형태로 발견되었습니다. 블랙홀 자체는 빛을 내지 않지만 주변 물질은 매우 밝게 빛날 수 있습니다."
+        "background": "✨ 우주 배경지식: TON 618은 블랙홀 주변의 가스가 강한 빛을 내뿜는 퀘이사 형태로 발견되었습니다. 중심부 블랙홀의 규모는 상상을 초월할 정도로 거대합니다."
     },
 
+    # 4번 - 기존 문제 유지
     {
-        "question": "태양계에서 자전 한 번에 걸리는 시간이 공전 한 번보다 더 긴 행성은 무엇일까?",
-        "image": "venus",
+        "question": "허블과 제임스 웹 우주망원경이 포착한 가장 경이로운 우주 풍경 중 하나인 '창조의 기둥(Pillars of Creation)'입니다. 독수리 성운(M16) 내부에 위치한 이 가스 기둥은 지구로부터 약 6,500광년 떨어져 있습니다. 주로 어떤 성분으로 이루어져 있을까요?",
+        "image": "https://images-assets.nasa.gov/image/PIA04200/PIA04200~orig.jpg",
         "options": [
-            "① 수성",
-            "② 금성",
-            "③ 지구",
-            "④ 화성"
+            "고온의 플라즈마와 철 입자",
+            "액체 메테인과 얼음 결정",
+            "차가운 수소 가스와 우주 먼지",
+            "산소 가스와 규산염 암석"
         ],
-        "answer": "② 금성",
-        "reason": "금성은 한 번 자전하는 데 약 243일이 걸리지만, 태양을 한 바퀴 도는 데는 약 225일이 걸려.",
-        "background": "✨ 우주 배경지식: 금성에서는 하루가 1년보다 길어. 우리가 지구에서 경험하는 하루와 1년의 관계가 다른 행성에서는 완전히 달라질 수 있어."
+        "answer": "차가운 수소 가스와 우주 먼지",
+        "reason": "창조의 기둥은 차가운 가스와 성간 먼지들이 중력으로 뭉치며 끊임없이 아기 별들이 태어나는 요람입니다.",
+        "background": "✨ 우주 배경지식: 이 거대한 가스 기둥들의 길이는 수 광년에 이릅니다. 기둥 내부의 밀도가 높은 곳에서는 중력에 의해 가스가 뭉치면서 새로운 별들이 계속해서 태어나고 있습니다. 제임스 웹 망원경은 적외선 카메라를 이용해 두터운 먼지 기둥 내부의 아기 별들을 관측했습니다."
     },
 
+    # 5번 - 지구 석양 문제, 해설에 화성 석양
     {
         "question": "지구에서 해가 질 때 하늘은 주로 어떤 색으로 물들까?",
-        "image": "earth_sunset",
+        "image": "earth",
         "options": [
             "① 붉은색",
             "② 푸른색",
@@ -345,9 +273,9 @@ quiz_data = [
             "④ 보라색"
         ],
         "answer": "① 붉은색",
-        "reason": "지구에서는 해가 질 때 태양빛이 대기를 길게 통과하면서 푸른빛이 많이 흩어지고, 붉은빛과 주황빛이 상대적으로 강하게 보이게 돼.",
-        "background": "✨ 다른 행성의 석양은 어떨까?\n\n화성에서는 지구와 반대로 태양 주변이 푸른빛으로 보일 수 있어!\n\n같은 태양빛도 행성의 대기와 먼지 환경에 따라 전혀 다른 석양을 만들어 낸다는 사실이 정말 신기하지?",
-        "explanation_image": "mars_sunset"
+        "reason": "지구에서는 해가 질 때 태양빛이 대기를 길게 통과하면서 푸른빛이 많이 흩어지고, 붉은빛과 주황빛이 상대적으로 강하게 보여.",
+        "background": "✨ 다른 행성의 석양은 어떨까?\n\n화성에서는 지구와 반대로 태양 주변이 푸른빛으로 보일 수 있어. 같은 태양빛도 행성의 대기와 먼지 환경에 따라 전혀 다른 석양을 만들어 낸다는 사실이 신기하지?",
+        "explanation_image": "mars"
     }
 ]
 
@@ -369,6 +297,29 @@ idx = state["current_idx"]
 
 
 # =====================================
+# 이미지 출력 함수
+# =====================================
+
+def display_quiz_image(image, caption):
+    if image in ["titan", "proxima", "earth", "mars"]:
+        st.image(
+            make_image(image),
+            caption=caption,
+            use_container_width=True
+        )
+    else:
+        try:
+            st.image(
+                image,
+                caption=caption,
+                use_container_width=True
+            )
+        except Exception:
+            st.warning("이미지를 불러오지 못했습니다.")
+            st.markdown(f"[사진 원본 보기]({image})")
+
+
+# =====================================
 # 퀴즈 진행
 # =====================================
 
@@ -381,11 +332,10 @@ if idx < len(quiz_data):
 
     st.markdown(f"### {current['question']}")
 
-    # 문제 사진은 정답 확인 전후 모두 표시
-    st.image(
-        make_image(current["image"]),
-        caption="🔭 우주 이미지",
-        use_container_width=True
+    # 문제 사진: 정답 확인 전후 계속 표시
+    display_quiz_image(
+        current["image"],
+        "🔭 천체 이미지"
     )
 
     st.divider()
@@ -430,14 +380,14 @@ if idx < len(quiz_data):
 
         st.info(current["background"])
 
-        # 5번은 해설에서 화성 석양 이미지 표시
+        # 5번 해설에서만 화성 석양 표시
         if "explanation_image" in current:
 
-            st.markdown("### 🔴 화성에서 본 석양")
+            st.markdown("### 🔴 화성의 석양")
 
             st.image(
                 make_image(current["explanation_image"]),
-                caption="화성에서 관측할 수 있는 푸른 석양의 상상도",
+                caption="화성의 푸른 석양을 표현한 상상도",
                 use_container_width=True
             )
 
