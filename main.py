@@ -1,5 +1,6 @@
 
 
+
 import streamlit as st
 import requests
 from PIL import Image
@@ -338,6 +339,10 @@ questions = [
 if "submitted" not in st.session_state:
     st.session_state.submitted = False
 
+# 재도전할 때마다 새로운 위젯 키를 만들기 위한 회차
+if "quiz_round" not in st.session_state:
+    st.session_state.quiz_round = 0
+
 
 # ---------------- 문제 카드 ----------------
 
@@ -365,7 +370,7 @@ def render_question(i):
         selected = st.radio(
             "정답을 선택하세요:",
             item["options"],
-            key=f"choice_{i}",
+            key=f"choice_{st.session_state.quiz_round}_{i}",
             index=None,
             disabled=st.session_state.submitted,
             label_visibility="collapsed"
@@ -423,7 +428,9 @@ for col, i in zip(row2, range(3, 5)):
 with row2[2]:
 
     all_selected = all(
-        st.session_state.get(f"choice_{i}") is not None
+        st.session_state.get(
+            f"choice_{st.session_state.quiz_round}_{i}"
+        ) is not None
         for i in range(5)
     )
 
@@ -450,7 +457,9 @@ with row2[2]:
         </div>
         """.format(
             sum(
-                st.session_state.get(f"choice_{i}") is not None
+                st.session_state.get(
+                    f"choice_{st.session_state.quiz_round}_{i}"
+                ) is not None
                 for i in range(5)
             )
         ), unsafe_allow_html=True)
@@ -469,7 +478,9 @@ with row2[2]:
     else:
 
         score = sum(
-            st.session_state.get(f"choice_{i}") == q["answer"]
+            st.session_state.get(
+                f"choice_{st.session_state.quiz_round}_{i}"
+            ) == q["answer"]
             for i, q in enumerate(questions)
         )
 
@@ -498,8 +509,6 @@ with row2[2]:
     ):
 
         st.session_state.submitted = False
-
-        for i in range(5):
-            st.session_state.pop(f"choice_{i}", None)
+        st.session_state.quiz_round += 1
 
         st.rerun()
