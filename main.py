@@ -428,8 +428,7 @@ def answer_key(i):
 
 def save_answer(i):
     """
-    라디오 선택값을 별도의 세션 상태에 저장한다.
-    문제가 화면에서 사라져도 답안은 유지된다.
+    라디오에서 선택한 숫자 인덱스를 별도로 저장한다.
     """
     selected = st.session_state.get(choice_key(i))
 
@@ -438,20 +437,36 @@ def save_answer(i):
 
 def get_answer_index(i):
     """
-    저장된 선택지를 선택지 번호로 변환한다.
+    저장된 답안을 숫자 인덱스로 반환한다.
+    이전 버전에서 저장된 문자열도 호환한다.
     """
     selected = st.session_state.get(answer_key(i))
 
     if selected is None:
         return None
 
-    try:
-        return questions[i]["options"].index(selected)
-    except ValueError:
-        return None
+    options = questions[i]["options"]
+
+    if isinstance(selected, int):
+        if 0 <= selected < len(options):
+            return selected
+
+    if isinstance(selected, str):
+        if selected in options:
+            return options.index(selected)
+
+        try:
+            index = int(selected)
+            if 0 <= index < len(options):
+                return index
+        except ValueError:
+            pass
+
+    return None
 
 
 def is_correct(i):
+
     selected_index = get_answer_index(i)
 
     if selected_index is None:
@@ -487,7 +502,6 @@ def render_question(i):
             item.get("fallback")
         )
 
-        # 최종 제출 전에는 저장된 선택값을 기준으로 표시
         saved_index = get_answer_index(i)
 
         selected_index = st.radio(
@@ -495,11 +509,11 @@ def render_question(i):
             options=list(range(len(item["options"]))),
             format_func=lambda x: item["options"][x],
             key=choice_key(i),
-            index=saved_index if st.session_state.submitted else None,
+            index=saved_index,
             disabled=st.session_state.submitted,
             label_visibility="collapsed",
-            on_change=None if st.session_state.submitted else save_answer,
-            args=() if st.session_state.submitted else (i,)
+            on_change=save_answer,
+            args=(i,)
         )
 
         # 최종 제출 후에만 정답과 해설 공개
@@ -583,7 +597,9 @@ if not st.session_state.submitted:
             st.rerun()
 
         if not first_selected:
-            st.caption("1~5번 문제의 선지를 모두 선택하면 다음 단계로 넘어갈 수 있습니다.")
+            st.caption(
+                "1~5번 문제의 선지를 모두 선택하면 다음 단계로 넘어갈 수 있습니다."
+            )
 
     else:
 
@@ -615,7 +631,9 @@ if not st.session_state.submitted:
             st.rerun()
 
         if not second_selected:
-            st.caption("6~10번 문제의 선지를 모두 선택하면 최종 제출할 수 있습니다.")
+            st.caption(
+                "6~10번 문제의 선지를 모두 선택하면 최종 제출할 수 있습니다."
+            )
 
 
 # ---------------- 최종 결과 ----------------
@@ -627,7 +645,6 @@ else:
         unsafe_allow_html=True
     )
 
-    # 저장된 답안으로 10문제 채점
     score = sum(
         is_correct(i)
         for i in range(10)
