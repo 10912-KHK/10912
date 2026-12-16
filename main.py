@@ -1,5 +1,4 @@
 
-
 import streamlit as st
 import requests
 from PIL import Image
@@ -21,6 +20,22 @@ st.markdown("""
       radial-gradient(circle at 15% 15%, rgba(73,45,135,.45), transparent 28%),
       radial-gradient(circle at 85% 20%, rgba(20,83,150,.35), transparent 30%),
       linear-gradient(145deg, #05091c, #101238 52%, #070b20);
+}
+
+/* 전체 기본 글씨 */
+.stApp {
+    color: #ffffff !important;
+}
+
+.stApp p,
+.stApp span,
+.stApp label,
+.stApp li,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+    color: #ffffff !important;
 }
 
 .block-container {
@@ -79,6 +94,7 @@ h1 {
     color: #ffffff !important;
 }
 
+/* 문제 */
 .question-text {
     color: #ffffff !important;
     font-size: 16px;
@@ -95,7 +111,6 @@ h1 {
     color: #ffffff !important;
 }
 
-/* 라디오 버튼 안내 */
 [data-testid="stRadio"] {
     color: #ffffff !important;
 }
@@ -113,6 +128,31 @@ h1 {
 .stButton > button p,
 .stButton > button span {
     color: #ffffff !important;
+}
+
+/* 해설 제목 및 본문: 어두운 카드이므로 흰색 */
+.explanation-title {
+    color: #ffffff !important;
+    font-weight: 800;
+    font-size: 20px;
+}
+
+.explanation-text {
+    color: #ffffff !important;
+    line-height: 1.7;
+    font-size: 15px;
+}
+
+/* 흰색/밝은 배경의 안내창은 검은색 */
+[data-testid="stAlert"] {
+    color: #17172b !important;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] * {
+    color: #17172b !important;
 }
 
 /* 완료 카드 */
@@ -145,29 +185,6 @@ h1 {
     font-size: 42px;
     color: #ffdc62 !important;
     font-weight: 900;
-}
-
-/* 정답 해설 제목 */
-[data-testid="stMarkdownContainer"] h3 {
-    color: #17172b !important;
-    font-weight: 800 !important;
-}
-
-/* 해설 본문 */
-[data-testid="stMarkdownContainer"] p {
-    color: #17172b !important;
-}
-
-/* 정답 및 오답 안내 */
-[data-testid="stAlert"] {
-    color: #17172b !important;
-}
-
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] span,
-[data-testid="stAlert"] div,
-[data-testid="stAlert"] * {
-    color: #17172b !important;
 }
 
 </style>
@@ -410,8 +427,15 @@ def render_question(i):
                     f"❌ 정답은 **{item['answer']}**입니다."
                 )
 
-            st.markdown("### 📖 정답 해설")
-            st.write(item["reason"])
+            st.markdown(
+                '<div class="explanation-title">📖 정답 해설</div>',
+                unsafe_allow_html=True
+            )
+
+            st.markdown(
+                f'<div class="explanation-text">{item["reason"]}</div>',
+                unsafe_allow_html=True
+            )
 
             if i == 4:
                 show_image(
