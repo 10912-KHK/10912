@@ -503,4 +503,3 @@ with row2[2]:
             st.session_state.pop(f"choice_{i}", None)
 
         st.rerun()
-/ㅡ
