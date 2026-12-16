@@ -1,4 +1,5 @@
 
+
 import streamlit as st
 import requests
 from PIL import Image
@@ -18,35 +19,53 @@ st.markdown("""
       radial-gradient(circle at 15% 15%, rgba(73,45,135,.45), transparent 28%),
       radial-gradient(circle at 85% 20%, rgba(20,83,150,.35), transparent 30%),
       linear-gradient(145deg, #05091c, #101238 52%, #070b20);
+    color: white !important;
 }
+
 .block-container {
     max-width: 1500px;
     padding-top: 1rem;
 }
+
 h1 {
     text-align: center;
     color: white !important;
     font-weight: 900 !important;
 }
+
 .subtitle {
     text-align: center;
-    color: #d9e5ff;
+    color: #d9e5ff !important;
     margin-bottom: 25px;
     font-size: 18px;
 }
+
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: #fbfaff !important;
     border: 2px solid #6654db !important;
     border-radius: 18px !important;
     padding: 12px !important;
 }
+
+/* 문제 카드 글씨 */
 [data-testid="stVerticalBlockBorderWrapper"] p,
 [data-testid="stVerticalBlockBorderWrapper"] label,
+[data-testid="stVerticalBlockBorderWrapper"] h1,
+[data-testid="stVerticalBlockBorderWrapper"] h2,
 [data-testid="stVerticalBlockBorderWrapper"] h3,
 [data-testid="stVerticalBlockBorderWrapper"] h4,
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {
+[data-testid="stVerticalBlockBorderWrapper"] span,
+[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stMarkdownContainer"] {
     color: #17172b !important;
 }
+
+/* 선택지 */
+[data-testid="stRadio"] label,
+[data-testid="stRadio"] label p,
+[data-testid="stRadio"] label span {
+    color: #17172b !important;
+}
+
 .question-tag {
     display: inline-block;
     background: linear-gradient(90deg,#5127a8,#5144d8);
@@ -56,6 +75,7 @@ h1 {
     font-weight: 800;
     margin-bottom: 8px;
 }
+
 .question-text {
     color: #17172b !important;
     font-size: 16px;
@@ -63,6 +83,7 @@ h1 {
     line-height: 1.5;
     min-height: 75px;
 }
+
 .stButton > button {
     background: linear-gradient(90deg,#1678e8,#2675d9) !important;
     color: white !important;
@@ -71,28 +92,39 @@ h1 {
     font-weight: 800 !important;
     min-height: 42px;
 }
+
+/* 정답 및 안내 메시지 */
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] div {
+    color: #17172b !important;
+}
+
+/* 완료 카드 */
 .finish-card {
     min-height: 450px;
     border: 2px solid #7757e9;
     border-radius: 18px;
     padding: 25px 15px;
     text-align: center;
-    color: white;
+    color: white !important;
     background: radial-gradient(circle at 50% 30%, #292c69, #090f2d 72%);
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
 }
+
 .finish-card h2 {
-    color: #ffe27a;
+    color: #ffe27a !important;
 }
+
 .finish-card p {
-    color: white;
+    color: white !important;
 }
+
 .score {
     font-size: 42px;
-    color: #ffdc62;
+    color: #ffdc62 !important;
     font-weight: 900;
 }
 </style>
@@ -162,7 +194,7 @@ questions = [
         "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습입니다."
     },
 
-    # 2번 - 프록시마 센타우리 사진 수정
+    # 2번
     {
         "q": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
         "image": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg",
@@ -208,7 +240,7 @@ questions = [
         "background": "✨ 우주 배경지식: 이 거대한 가스 기둥들의 길이는 수 광년에 이릅니다. 제임스 웹 망원경은 적외선 관측을 통해 두터운 먼지 기둥 내부의 아기 별들을 관측했습니다."
     },
 
-    # 5번 - 지구 석양 사진 수정
+    # 5번
     {
         "q": "지구의 석양은 붉은빛을 띤다. 그렇다면 화성의 석양은 어떤 색일까?",
         "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Sunset_from_Internation_space_station.jpg/1280px-Sunset_from_Internation_space_station.jpg",
