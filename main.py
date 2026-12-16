@@ -1,6 +1,7 @@
 
 
 
+
 import streamlit as st
 import requests
 from PIL import Image
@@ -30,7 +31,6 @@ st.markdown("""
     padding-top: 1rem;
 }
 
-/* 제목 */
 h1 {
     text-align: center;
     color: #ffffff !important;
@@ -44,7 +44,6 @@ h1 {
     font-size: 18px;
 }
 
-/* 문제 카드 */
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: #111a35 !important;
     border: 2px solid #6654db !important;
@@ -52,7 +51,6 @@ h1 {
     padding: 12px !important;
 }
 
-/* 카드 안 글씨 */
 [data-testid="stVerticalBlockBorderWrapper"] p,
 [data-testid="stVerticalBlockBorderWrapper"] label,
 [data-testid="stVerticalBlockBorderWrapper"] h1,
@@ -64,7 +62,6 @@ h1 {
     color: #ffffff !important;
 }
 
-/* 문제 번호 */
 .question-tag {
     display: inline-block;
     background: linear-gradient(90deg,#5127a8,#5144d8);
@@ -75,7 +72,6 @@ h1 {
     margin-bottom: 8px;
 }
 
-/* 문제 */
 .question-text {
     color: #ffffff !important;
     font-size: 16px;
@@ -84,7 +80,6 @@ h1 {
     min-height: 75px;
 }
 
-/* 선택지 */
 [data-testid="stRadio"] label,
 [data-testid="stRadio"] label p,
 [data-testid="stRadio"] label span,
@@ -92,7 +87,6 @@ h1 {
     color: #ffffff !important;
 }
 
-/* 버튼 */
 .stButton > button {
     background: linear-gradient(90deg,#1678e8,#2675d9) !important;
     color: #ffffff !important;
@@ -107,7 +101,6 @@ h1 {
     color: #ffffff !important;
 }
 
-/* 해설 */
 .explanation-title {
     color: #ffffff !important;
     font-weight: 800;
@@ -120,7 +113,6 @@ h1 {
     font-size: 15px;
 }
 
-/* 정답 및 오답 안내 */
 [data-testid="stAlert"] {
     color: #17172b !important;
 }
@@ -132,9 +124,8 @@ h1 {
     color: #17172b !important;
 }
 
-/* 완료 카드 */
 .finish-card {
-    min-height: 450px;
+    min-height: 350px;
     border: 2px solid #7757e9;
     border-radius: 18px;
     padding: 25px 15px;
@@ -162,6 +153,14 @@ h1 {
     font-size: 42px;
     color: #ffdc62 !important;
     font-weight: 900;
+}
+
+.stage-title {
+    text-align: center;
+    color: #ffe27a !important;
+    font-size: 25px;
+    font-weight: 900;
+    margin: 15px 0 25px 0;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -253,7 +252,82 @@ def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
 
 questions = [
 
-    # 1번
+    # 1번 - 천왕성
+    {
+        "q": "태양계에서 마치 옆으로 누운 채 자전하는 행성은?",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Uranus2.jpg",
+        "options": [
+            "① 해왕성",
+            "② 천왕성",
+            "③ 토성",
+            "④ 금성"
+        ],
+        "answer": "② 천왕성",
+        "reason": "천왕성은 자전축이 약 98도 기울어져 있어 마치 옆으로 누운 채 구르는 것처럼 자전합니다.",
+        "background": "✨ 우주 배경지식: 천왕성은 다른 행성들과 달리 자전축이 크게 기울어져 있어 계절 변화도 매우 독특합니다."
+    },
+
+    # 2번 - 목성의 대적점
+    {
+        "q": "목성 표면의 거대한 붉은 점은 무엇일까?",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jupiter%27s_Great_Red_Spot_from_Voyager_1.jpg",
+        "options": [
+            "① 거대한 화산",
+            "② 바다",
+            "③ 거대한 폭풍",
+            "④ 불타는 대륙"
+        ],
+        "answer": "③ 거대한 폭풍",
+        "reason": "목성의 대적점은 거대한 폭풍입니다. 지구보다도 큰 규모의 소용돌이가 오랫동안 관측되고 있습니다.",
+        "background": "✨ 우주 배경지식: 대적점은 수백 년 동안 관측되어 온 목성의 대표적인 특징입니다. 다만 그 크기는 시간이 지나면서 조금씩 변하고 있습니다."
+    },
+
+    # 3번 - 금성
+    {
+        "q": "태양계에서 수성보다 태양에서 멀리 있지만, 표면 온도는 더 높은 행성은?",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Venus-real_color.jpg",
+        "options": [
+            "① 수성",
+            "② 금성",
+            "③ 화성",
+            "④ 목성"
+        ],
+        "answer": "② 금성",
+        "reason": "금성은 두꺼운 이산화탄소 대기가 열을 가두는 강한 온실효과 때문에 태양계에서 표면 온도가 가장 높은 행성입니다.",
+        "background": "✨ 우주 배경지식: 금성의 표면 온도는 약 465℃에 이릅니다. 태양에 더 가까운 수성보다도 뜨겁다는 사실이 놀랍죠!"
+    },
+
+    # 4번 - 토성의 육각형
+    {
+        "q": "토성의 북극에서 발견된 놀라운 구름 구조의 모양은?",
+        "image": "https://photojournal.jpl.nasa.gov/jpeg/PIA09187.jpg",
+        "options": [
+            "① 완벽한 원",
+            "② 정삼각형",
+            "③ 육각형",
+            "④ 나선형"
+        ],
+        "answer": "③ 육각형",
+        "reason": "토성의 북극에는 거대한 육각형 모양의 구름 구조가 존재합니다. 이는 대기에서 발생하는 특이한 파동과 흐름으로 형성된 것으로 알려져 있습니다.",
+        "background": "✨ 우주 배경지식: 토성의 육각형은 매우 거대한 규모로, 지구가 여러 개 들어갈 정도의 크기입니다. 자연적으로 만들어진 육각형이라는 점이 정말 독특합니다."
+    },
+
+    # 5번 - 중성자별
+    {
+        "q": "도시 하나 정도의 크기인데 태양보다 훨씬 무거운 별의 잔해는?",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Neutron_star_illustration.jpg",
+        "options": [
+            "① 백색왜성",
+            "② 중성자별",
+            "③ 적색왜성",
+            "④ 갈색왜성"
+        ],
+        "answer": "② 중성자별",
+        "reason": "중성자별은 무거운 별이 초신성 폭발을 일으킨 뒤 남는 매우 밀도가 높은 천체입니다. 지름은 보통 약 20km 정도지만 질량은 태양과 비슷하거나 더 큽니다.",
+        "background": "✨ 우주 배경지식: 중성자별의 물질은 아주 작은 부피에 엄청난 질량이 모여 있을 정도로 밀도가 높습니다."
+    },
+
+    # 6번 - 스테파니손 2-18
     {
         "q": "방패자리 방향에 있는 거대한 붉은 초거성입니다. 태양계 중심에 놓는다면 표면이 토성 궤도 부근까지 뻗을 수 있을 정도로 거대한 이 별은 무엇일까요?",
         "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Stephenson_2-18_and_its_surroundings.png",
@@ -268,7 +342,7 @@ questions = [
         "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습입니다."
     },
 
-    # 2번
+    # 7번 - 프록시마 센타우리
     {
         "q": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
         "image": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg",
@@ -284,13 +358,13 @@ questions = [
         "background": "✨ 우주 배경지식: 프록시마 센타우리는 태양보다 작고 어두운 적색왜성이야. 그림에는 이 별 주위를 도는 행성 프록시마 b도 표현되어 있어."
     },
 
-    # 3번
+    # 8번 - TON 618
     {
         "q": "태양 질량의 수십억 배를 훨씬 넘는 엄청난 질량을 가진 것으로 추정되는 초대질량 블랙홀은 무엇일까요?",
         "image": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Ton618.png",
         "options": [
             "궁수자리 A*",
-            "시리우스",
+            "M87 블랙홀",
             "시그너스 X-1",
             "TON 618"
         ],
@@ -299,7 +373,7 @@ questions = [
         "background": "✨ 우주 배경지식: TON 618은 블랙홀 주변의 가스가 강한 빛을 내뿜는 퀘이사 형태로 발견되었습니다. 블랙홀 자체는 빛을 내지 않지만 주변 물질은 매우 밝게 빛날 수 있습니다."
     },
 
-    # 4번
+    # 9번 - 창조의 기둥
     {
         "q": "허블과 제임스 웹 우주망원경이 포착한 경이로운 우주 풍경 중 하나인 '창조의 기둥(Pillars of Creation)'입니다. 이 거대한 기둥은 주로 무엇으로 이루어져 있을까요?",
         "image": "https://images-assets.nasa.gov/image/PIA04200/PIA04200~orig.jpg",
@@ -314,7 +388,7 @@ questions = [
         "background": "✨ 우주 배경지식: 이 거대한 가스 기둥들의 길이는 수 광년에 이릅니다. 제임스 웹 망원경은 적외선 관측을 통해 두터운 먼지 기둥 내부의 아기 별들을 관측했습니다."
     },
 
-    # 5번
+    # 10번 - 화성 석양
     {
         "q": "지구의 석양은 붉은빛을 띤다. 그렇다면 화성의 석양은 어떤 색일까?",
         "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Sunset_from_Internation_space_station.jpg/1280px-Sunset_from_Internation_space_station.jpg",
@@ -339,12 +413,18 @@ questions = [
 if "submitted" not in st.session_state:
     st.session_state.submitted = False
 
-# 재도전할 때마다 새로운 위젯 키를 만들기 위한 회차
 if "quiz_round" not in st.session_state:
     st.session_state.quiz_round = 0
 
+if "quiz_page" not in st.session_state:
+    st.session_state.quiz_page = 0
+
 
 # ---------------- 문제 카드 ----------------
+
+def choice_key(i):
+    return f"choice_{st.session_state.quiz_round}_{i}"
+
 
 def render_question(i):
 
@@ -353,7 +433,7 @@ def render_question(i):
     with st.container(border=True):
 
         st.markdown(
-            f'<span class="question-tag">문제 {i + 1} / 5</span>',
+            f'<span class="question-tag">문제 {i + 1} / 10</span>',
             unsafe_allow_html=True
         )
 
@@ -370,13 +450,13 @@ def render_question(i):
         selected = st.radio(
             "정답을 선택하세요:",
             item["options"],
-            key=f"choice_{st.session_state.quiz_round}_{i}",
+            key=choice_key(i),
             index=None,
             disabled=st.session_state.submitted,
             label_visibility="collapsed"
         )
 
-        # 제출 후에만 정답과 해설 공개
+        # 최종 제출 후에만 정답과 해설 공개
         if st.session_state.submitted:
 
             if selected == item["answer"]:
@@ -396,8 +476,8 @@ def render_question(i):
                 unsafe_allow_html=True
             )
 
-            # 5번 해설에만 화성 석양 표시
-            if i == 4:
+            # 10번 해설에만 화성 석양 표시
+            if i == 9:
                 show_image(
                     item["mars_image"],
                     item.get("mars_fallback"),
@@ -407,109 +487,137 @@ def render_question(i):
             st.info(item["background"])
 
 
-# ---------------- 3열 배치 ----------------
+# ---------------- 문제 배치 ----------------
 
-row1 = st.columns(3, gap="medium")
+def render_question_group(start, end):
 
-for col, i in zip(row1, range(3)):
-    with col:
-        render_question(i)
+    indexes = list(range(start, end))
+
+    for row_start in range(0, len(indexes), 3):
+
+        row_indexes = indexes[row_start:row_start + 3]
+        cols = st.columns(3, gap="medium")
+
+        for col, i in zip(cols, row_indexes):
+            with col:
+                render_question(i)
 
 
-row2 = st.columns(3, gap="medium")
+# ---------------- 현재 단계 ----------------
 
-for col, i in zip(row2, range(3, 5)):
-    with col:
-        render_question(i)
+if not st.session_state.submitted:
 
+    if st.session_state.quiz_page == 0:
 
-# ---------------- 완료 카드 ----------------
+        st.markdown(
+            '<div class="stage-title">🌌 1단계 · 우주 상식 탐험 (1~5번)</div>',
+            unsafe_allow_html=True
+        )
 
-with row2[2]:
+        render_question_group(0, 5)
 
-    all_selected = all(
-        st.session_state.get(
-            f"choice_{st.session_state.quiz_round}_{i}"
-        ) is not None
-        for i in range(5)
-    )
+        first_selected = all(
+            st.session_state.get(choice_key(i)) is not None
+            for i in range(5)
+        )
 
-    if not st.session_state.submitted:
+        st.markdown("---")
 
-        st.markdown("""
-        <div class="finish-card">
-            <div style="font-size:3rem">🌌</div>
-            <h2>우주 탐험 도전!</h2>
-            <p>5문제의 선지를 모두 선택한 뒤<br>
-            최종 정답을 확인해 보세요!</p>
-            <div style="
-                border:1px solid #4d72d7;
-                border-radius:18px;
-                padding:18px 20px;
-                margin:20px 0;
-                background:#080f2c;
-            ">
-                <p style="color:white">선택 완료</p>
-                <div class="score">
-                    {}/5
-                </div>
-            </div>
-        </div>
-        """.format(
-            sum(
-                st.session_state.get(
-                    f"choice_{st.session_state.quiz_round}_{i}"
-                ) is not None
-                for i in range(5)
-            )
-        ), unsafe_allow_html=True)
+        st.markdown(
+            "<h3 style='text-align:center;color:white;'>첫 번째 탐험 완료!</h3>",
+            unsafe_allow_html=True
+        )
+
+        if st.button(
+            "다음 단계로 이동하기 ➜",
+            use_container_width=True,
+            disabled=not first_selected
+        ):
+            st.session_state.quiz_page = 1
+            st.rerun()
+
+        if not first_selected:
+            st.caption("1~5번 문제의 선지를 모두 선택하면 다음 단계로 넘어갈 수 있습니다.")
+
+    else:
+
+        st.markdown(
+            '<div class="stage-title">🚀 2단계 · 심화 우주 탐험 (6~10번)</div>',
+            unsafe_allow_html=True
+        )
+
+        render_question_group(5, 10)
+
+        second_selected = all(
+            st.session_state.get(choice_key(i)) is not None
+            for i in range(5, 10)
+        )
+
+        st.markdown("---")
+
+        st.markdown(
+            "<h3 style='text-align:center;color:white;'>마지막 탐험!</h3>",
+            unsafe_allow_html=True
+        )
 
         if st.button(
             "최종 정답 확인하기 🚀",
             use_container_width=True,
-            disabled=not all_selected
+            disabled=not second_selected
         ):
             st.session_state.submitted = True
             st.rerun()
 
-        if not all_selected:
-            st.caption("모든 문제의 선지를 선택해야 제출할 수 있습니다.")
+        if not second_selected:
+            st.caption("6~10번 문제의 선지를 모두 선택하면 최종 제출할 수 있습니다.")
 
-    else:
 
-        score = sum(
-            st.session_state.get(
-                f"choice_{st.session_state.quiz_round}_{i}"
-            ) == q["answer"]
-            for i, q in enumerate(questions)
-        )
+# ---------------- 최종 결과 ----------------
 
-        st.markdown(f"""
-        <div class="finish-card">
-            <div style="font-size:3rem">🏆</div>
-            <h2>우주 탐험 완료!</h2>
-            <p>모든 문제의 채점이 끝났습니다!</p>
-            <div style="
-                border:1px solid #4d72d7;
-                border-radius:18px;
-                padding:18px 30px;
-                margin:20px 0;
-                background:#080f2c;
-            ">
-                <p style="color:white">최종 획득 점수</p>
-                <div class="score">{score} / 5</div>
-            </div>
+else:
+
+    st.markdown(
+        '<div class="stage-title">🏆 최종 결과 및 전체 해설</div>',
+        unsafe_allow_html=True
+    )
+
+    score = sum(
+        st.session_state.get(choice_key(i)) == q["answer"]
+        for i, q in enumerate(questions)
+    )
+
+    st.markdown(f"""
+    <div class="finish-card">
+        <div style="font-size:3rem">🏆</div>
+        <h2>우주 탐험 완료!</h2>
+        <p>10문제의 모든 채점이 끝났습니다!</p>
+        <div style="
+            border:1px solid #4d72d7;
+            border-radius:18px;
+            padding:18px 30px;
+            margin:20px 0;
+            background:#080f2c;
+        ">
+            <p style="color:white">최종 획득 점수</p>
+            <div class="score">{score} / 10</div>
         </div>
-        """, unsafe_allow_html=True)
+    </div>
+    """, unsafe_allow_html=True)
 
-    # 다시 도전하기
+    st.markdown("---")
+
+    # 1~10번 전체 문제와 해설 공개
+    render_question_group(0, 10)
+
+    st.markdown("---")
+
     if st.button(
-        "다시 도전하기 🔄",
+        "처음부터 다시 도전하기 🔄",
         use_container_width=True
     ):
 
         st.session_state.submitted = False
+        st.session_state.quiz_page = 0
         st.session_state.quiz_round += 1
 
         st.rerun()
-        
