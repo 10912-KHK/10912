@@ -1,6 +1,7 @@
-
 import streamlit as st
 import requests
+import re
+import unicodedata
 from PIL import Image
 from io import BytesIO
 from requests.adapters import HTTPAdapter
@@ -245,6 +246,33 @@ def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
         st.warning("사진을 불러오지 못했습니다.")
 
 
+# ---------------- 정답 판정 ----------------
+
+def normalize_answer(value):
+
+    if value is None:
+        return ""
+
+    value = unicodedata.normalize("NFKC", str(value)).strip()
+
+    # 선택지 앞의 번호 제거
+    value = re.sub(
+        r"^\s*(?:[①②③④⑤]|[1-5][.)．、])\s*",
+        "",
+        value
+    )
+
+    # 공백 및 대소문자 차이 정리
+    value = re.sub(r"\s+", "", value)
+
+    return value.casefold()
+
+
+def is_correct(selected, answer):
+
+    return normalize_answer(selected) == normalize_answer(answer)
+
+
 # ---------------- 퀴즈 데이터 ----------------
 
 questions = [
@@ -456,7 +484,7 @@ def render_question(i):
         # 최종 제출 후에만 정답과 해설 공개
         if st.session_state.submitted:
 
-            if selected == item["answer"]:
+            if is_correct(selected, item["answer"]):
                 st.success("⭕ 정답입니다!")
             else:
                 st.error(
@@ -578,8 +606,12 @@ else:
         unsafe_allow_html=True
     )
 
+    # 수정된 공통 정답 판정 함수로 점수 계산
     score = sum(
-        st.session_state.get(choice_key(i)) == q["answer"]
+        is_correct(
+            st.session_state.get(choice_key(i)),
+            q["answer"]
+        )
         for i, q in enumerate(questions)
     )
 
