@@ -1,5 +1,6 @@
 
 
+
 import streamlit as st
 import requests
 from PIL import Image
@@ -19,7 +20,6 @@ st.markdown("""
       radial-gradient(circle at 15% 15%, rgba(73,45,135,.45), transparent 28%),
       radial-gradient(circle at 85% 20%, rgba(20,83,150,.35), transparent 30%),
       linear-gradient(145deg, #05091c, #101238 52%, #070b20);
-    color: white !important;
 }
 
 .block-container {
@@ -27,9 +27,10 @@ st.markdown("""
     padding-top: 1rem;
 }
 
+/* 제목 */
 h1 {
     text-align: center;
-    color: white !important;
+    color: #ffffff !important;
     font-weight: 900 !important;
 }
 
@@ -40,6 +41,7 @@ h1 {
     font-size: 18px;
 }
 
+/* 문제 카드 */
 [data-testid="stVerticalBlockBorderWrapper"] {
     background: #fbfaff !important;
     border: 2px solid #6654db !important;
@@ -47,7 +49,11 @@ h1 {
     padding: 12px !important;
 }
 
-/* 문제 카드 글씨 */
+/* 카드 안의 기본 글씨 */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    color: #17172b !important;
+}
+
 [data-testid="stVerticalBlockBorderWrapper"] p,
 [data-testid="stVerticalBlockBorderWrapper"] label,
 [data-testid="stVerticalBlockBorderWrapper"] h1,
@@ -55,25 +61,26 @@ h1 {
 [data-testid="stVerticalBlockBorderWrapper"] h3,
 [data-testid="stVerticalBlockBorderWrapper"] h4,
 [data-testid="stVerticalBlockBorderWrapper"] span,
-[data-testid="stVerticalBlockBorderWrapper"] div[data-testid="stMarkdownContainer"] {
+[data-testid="stVerticalBlockBorderWrapper"] div,
+[data-testid="stVerticalBlockBorderWrapper"] li {
     color: #17172b !important;
 }
 
-/* 선택지 */
-[data-testid="stRadio"] label,
-[data-testid="stRadio"] label p,
-[data-testid="stRadio"] label span {
-    color: #17172b !important;
-}
-
+/* 문제 번호 태그 */
 .question-tag {
     display: inline-block;
     background: linear-gradient(90deg,#5127a8,#5144d8);
-    color: white !important;
+    color: #ffffff !important;
     border-radius: 20px;
     padding: 5px 13px;
     font-weight: 800;
     margin-bottom: 8px;
+}
+
+/* 문제 번호 내부 글씨 */
+.question-tag,
+.question-tag * {
+    color: #ffffff !important;
 }
 
 .question-text {
@@ -84,18 +91,32 @@ h1 {
     min-height: 75px;
 }
 
+/* 선택지 */
+[data-testid="stRadio"] label,
+[data-testid="stRadio"] label p,
+[data-testid="stRadio"] label span,
+[data-testid="stRadio"] label div {
+    color: #17172b !important;
+}
+
+/* 버튼 */
 .stButton > button {
     background: linear-gradient(90deg,#1678e8,#2675d9) !important;
-    color: white !important;
+    color: #ffffff !important;
     border: 0 !important;
     border-radius: 24px !important;
     font-weight: 800 !important;
     min-height: 42px;
 }
 
-/* 정답 및 안내 메시지 */
+.stButton > button p {
+    color: #ffffff !important;
+}
+
+/* 정답 안내 메시지 */
 [data-testid="stAlert"] p,
-[data-testid="stAlert"] div {
+[data-testid="stAlert"] div,
+[data-testid="stAlert"] span {
     color: #17172b !important;
 }
 
@@ -106,7 +127,7 @@ h1 {
     border-radius: 18px;
     padding: 25px 15px;
     text-align: center;
-    color: white !important;
+    color: #ffffff !important;
     background: radial-gradient(circle at 50% 30%, #292c69, #090f2d 72%);
     display: flex;
     flex-direction: column;
@@ -119,7 +140,7 @@ h1 {
 }
 
 .finish-card p {
-    color: white !important;
+    color: #ffffff !important;
 }
 
 .score {
