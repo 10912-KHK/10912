@@ -1,4 +1,5 @@
 
+
 import streamlit as st
 import requests
 from PIL import Image
@@ -20,21 +21,6 @@ st.markdown("""
       radial-gradient(circle at 15% 15%, rgba(73,45,135,.45), transparent 28%),
       radial-gradient(circle at 85% 20%, rgba(20,83,150,.35), transparent 30%),
       linear-gradient(145deg, #05091c, #101238 52%, #070b20);
-}
-
-/* 전체 기본 글씨 */
-.stApp {
-    color: #ffffff !important;
-}
-
-.stApp p,
-.stApp span,
-.stApp label,
-.stApp li,
-.stApp h1,
-.stApp h2,
-.stApp h3,
-.stApp h4 {
     color: #ffffff !important;
 }
 
@@ -73,12 +59,11 @@ h1 {
 [data-testid="stVerticalBlockBorderWrapper"] h3,
 [data-testid="stVerticalBlockBorderWrapper"] h4,
 [data-testid="stVerticalBlockBorderWrapper"] span,
-[data-testid="stVerticalBlockBorderWrapper"] li,
-[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {
+[data-testid="stVerticalBlockBorderWrapper"] li {
     color: #ffffff !important;
 }
 
-/* 문제 번호 태그 */
+/* 문제 번호 */
 .question-tag {
     display: inline-block;
     background: linear-gradient(90deg,#5127a8,#5144d8);
@@ -87,11 +72,6 @@ h1 {
     padding: 5px 13px;
     font-weight: 800;
     margin-bottom: 8px;
-}
-
-.question-tag,
-.question-tag * {
-    color: #ffffff !important;
 }
 
 /* 문제 */
@@ -111,10 +91,6 @@ h1 {
     color: #ffffff !important;
 }
 
-[data-testid="stRadio"] {
-    color: #ffffff !important;
-}
-
 /* 버튼 */
 .stButton > button {
     background: linear-gradient(90deg,#1678e8,#2675d9) !important;
@@ -130,7 +106,7 @@ h1 {
     color: #ffffff !important;
 }
 
-/* 해설 제목 및 본문: 어두운 카드이므로 흰색 */
+/* 해설 */
 .explanation-title {
     color: #ffffff !important;
     font-weight: 800;
@@ -143,7 +119,7 @@ h1 {
     font-size: 15px;
 }
 
-/* 흰색/밝은 배경의 안내창은 검은색 */
+/* 정답 및 오답 안내 */
 [data-testid="stAlert"] {
     color: #17172b !important;
 }
@@ -186,7 +162,6 @@ h1 {
     color: #ffdc62 !important;
     font-weight: 900;
 }
-
 </style>
 """, unsafe_allow_html=True)
 
@@ -222,7 +197,6 @@ def get_image_data(urls):
     errors = []
 
     for image_url in urls:
-
         try:
             response = session.get(
                 image_url,
@@ -248,9 +222,7 @@ def get_image_data(urls):
                 f"{image_url}: {str(e)}"
             )
 
-    raise RuntimeError(
-        "\n".join(errors)
-    )
+    raise RuntimeError("\n".join(errors))
 
 
 def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
@@ -272,12 +244,8 @@ def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
             use_container_width=True
         )
 
-    except Exception as e:
-
+    except Exception:
         st.warning("사진을 불러오지 못했습니다.")
-
-        with st.expander("이미지 오류 확인"):
-            st.code(str(e))
 
 
 # ---------------- 퀴즈 데이터 ----------------
@@ -367,8 +335,8 @@ questions = [
 
 # ---------------- 세션 상태 ----------------
 
-if "answers" not in st.session_state:
-    st.session_state.answers = {}
+if "submitted" not in st.session_state:
+    st.session_state.submitted = False
 
 
 # ---------------- 문제 카드 ----------------
@@ -399,32 +367,18 @@ def render_question(i):
             item["options"],
             key=f"choice_{i}",
             index=None,
-            disabled=i in st.session_state.answers,
+            disabled=st.session_state.submitted,
             label_visibility="collapsed"
         )
 
-        if i not in st.session_state.answers:
+        # 제출 후에만 정답과 해설 공개
+        if st.session_state.submitted:
 
-            if st.button(
-                "정답 확인하기",
-                key=f"submit_{i}",
-                use_container_width=True
-            ):
-
-                if selected is None:
-                    st.warning("선지를 먼저 선택해 주세요.")
-
-                else:
-                    st.session_state.answers[i] = selected
-                    st.rerun()
-
-        else:
-
-            if st.session_state.answers[i] == item["answer"]:
+            if selected == item["answer"]:
                 st.success("⭕ 정답입니다!")
             else:
                 st.error(
-                    f"❌ 정답은 **{item['answer']}**입니다."
+                    f"❌ 오답입니다. 정답은 {item['answer']}입니다."
                 )
 
             st.markdown(
@@ -437,6 +391,7 @@ def render_question(i):
                 unsafe_allow_html=True
             )
 
+            # 5번 해설에만 화성 석양 표시
             if i == 4:
                 show_image(
                     item["mars_image"],
@@ -467,42 +422,85 @@ for col, i in zip(row2, range(3, 5)):
 
 with row2[2]:
 
-    score = sum(
-        st.session_state.answers.get(i) == q["answer"]
-        for i, q in enumerate(questions)
+    all_selected = all(
+        st.session_state.get(f"choice_{i}") is not None
+        for i in range(5)
     )
 
-    completed = len(st.session_state.answers) == 5
+    if not st.session_state.submitted:
 
-    st.markdown(f"""
-    <div class="finish-card">
-        <div style="font-size:3rem">🏆</div>
-        <h2>우주 탐험 완료!</h2>
-        <p>
-            {'모든 문제를 해결하셨습니다!' if completed
-            else '모든 문제에 도전해 보세요!'}
-        </p>
-        <div style="
-            border:1px solid #4d72d7;
-            border-radius:18px;
-            padding:18px 30px;
-            margin:20px 0;
-            background:#080f2c;
-        ">
-            <p style="color:white">최종 획득 점수</p>
-            <div class="score">{score} / 5</div>
+        st.markdown("""
+        <div class="finish-card">
+            <div style="font-size:3rem">🌌</div>
+            <h2>우주 탐험 도전!</h2>
+            <p>5문제의 선지를 모두 선택한 뒤<br>
+            최종 정답을 확인해 보세요!</p>
+            <div style="
+                border:1px solid #4d72d7;
+                border-radius:18px;
+                padding:18px 20px;
+                margin:20px 0;
+                background:#080f2c;
+            ">
+                <p style="color:white">선택 완료</p>
+                <div class="score">
+                    {}/5
+                </div>
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """.format(
+            sum(
+                st.session_state.get(f"choice_{i}") is not None
+                for i in range(5)
+            )
+        ), unsafe_allow_html=True)
 
+        if st.button(
+            "최종 정답 확인하기 🚀",
+            use_container_width=True,
+            disabled=not all_selected
+        ):
+            st.session_state.submitted = True
+            st.rerun()
+
+        if not all_selected:
+            st.caption("모든 문제의 선지를 선택해야 제출할 수 있습니다.")
+
+    else:
+
+        score = sum(
+            st.session_state.get(f"choice_{i}") == q["answer"]
+            for i, q in enumerate(questions)
+        )
+
+        st.markdown(f"""
+        <div class="finish-card">
+            <div style="font-size:3rem">🏆</div>
+            <h2>우주 탐험 완료!</h2>
+            <p>모든 문제의 채점이 끝났습니다!</p>
+            <div style="
+                border:1px solid #4d72d7;
+                border-radius:18px;
+                padding:18px 30px;
+                margin:20px 0;
+                background:#080f2c;
+            ">
+                <p style="color:white">최종 획득 점수</p>
+                <div class="score">{score} / 5</div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # 다시 도전하기
     if st.button(
         "다시 도전하기 🔄",
         use_container_width=True
     ):
 
-        st.session_state.answers = {}
+        st.session_state.submitted = False
 
         for i in range(5):
             st.session_state.pop(f"choice_{i}", None)
 
         st.rerun()
+/ㅡ
