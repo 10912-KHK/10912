@@ -152,6 +152,28 @@ h1 {
     color: #ffdc62 !important;
     font-weight: 900;
 }
+
+/* 정답 해설 및 배경지식 글씨 */
+[data-testid="stMarkdownContainer"] p,
+[data-testid="stMarkdownContainer"] h3,
+[data-testid="stMarkdownContainer"] h4,
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div {
+    color: #ffffff !important;
+}
+
+/* 해설 제목 */
+[data-testid="stMarkdownContainer"] h3 {
+    color: #ffffff !important;
+    font-weight: 800 !important;
+}
+
+/* 정답 및 오답 안내 */
+[data-testid="stAlert"] * {
+    color: #ffffff !important;
+}
+
 </style>
 """, unsafe_allow_html=True)
 
