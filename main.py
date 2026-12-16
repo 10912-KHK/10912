@@ -361,7 +361,7 @@ questions = [
         "image": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Ton618.png",
         "options": [
             "궁수자리 A*",
-            "M87 블랙홀",
+            "타이탄",
             "시그너스 X-1",
             "TON 618"
         ],
