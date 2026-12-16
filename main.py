@@ -1,7 +1,5 @@
 import streamlit as st
 import requests
-import re
-import unicodedata
 from PIL import Image
 from io import BytesIO
 from requests.adapters import HTTPAdapter
@@ -246,33 +244,6 @@ def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
         st.warning("사진을 불러오지 못했습니다.")
 
 
-# ---------------- 정답 판정 ----------------
-
-def normalize_answer(value):
-
-    if value is None:
-        return ""
-
-    value = unicodedata.normalize("NFKC", str(value)).strip()
-
-    # 선택지 앞의 번호 제거
-    value = re.sub(
-        r"^\s*(?:[①②③④⑤]|[1-5][.)．、])\s*",
-        "",
-        value
-    )
-
-    # 공백 및 대소문자 차이 정리
-    value = re.sub(r"\s+", "", value)
-
-    return value.casefold()
-
-
-def is_correct(selected, answer):
-
-    return normalize_answer(selected) == normalize_answer(answer)
-
-
 # ---------------- 퀴즈 데이터 ----------------
 
 questions = [
@@ -445,11 +416,55 @@ if "quiz_page" not in st.session_state:
     st.session_state.quiz_page = 0
 
 
-# ---------------- 문제 카드 ----------------
+# ---------------- 답안 저장 ----------------
 
 def choice_key(i):
     return f"choice_{st.session_state.quiz_round}_{i}"
 
+
+def answer_key(i):
+    return f"saved_answer_{st.session_state.quiz_round}_{i}"
+
+
+def save_answer(i):
+    """
+    라디오 선택값을 별도의 세션 상태에 저장한다.
+    문제가 화면에서 사라져도 답안은 유지된다.
+    """
+    selected = st.session_state.get(choice_key(i))
+
+    st.session_state[answer_key(i)] = selected
+
+
+def get_answer_index(i):
+    """
+    저장된 선택지를 선택지 번호로 변환한다.
+    """
+    selected = st.session_state.get(answer_key(i))
+
+    if selected is None:
+        return None
+
+    try:
+        return questions[i]["options"].index(selected)
+    except ValueError:
+        return None
+
+
+def is_correct(i):
+    selected_index = get_answer_index(i)
+
+    if selected_index is None:
+        return False
+
+    correct_index = questions[i]["options"].index(
+        questions[i]["answer"]
+    )
+
+    return selected_index == correct_index
+
+
+# ---------------- 문제 카드 ----------------
 
 def render_question(i):
 
@@ -472,19 +487,25 @@ def render_question(i):
             item.get("fallback")
         )
 
-        selected = st.radio(
+        # 최종 제출 전에는 저장된 선택값을 기준으로 표시
+        saved_index = get_answer_index(i)
+
+        selected_index = st.radio(
             "정답을 선택하세요:",
-            item["options"],
+            options=list(range(len(item["options"]))),
+            format_func=lambda x: item["options"][x],
             key=choice_key(i),
-            index=None,
+            index=saved_index if st.session_state.submitted else None,
             disabled=st.session_state.submitted,
-            label_visibility="collapsed"
+            label_visibility="collapsed",
+            on_change=None if st.session_state.submitted else save_answer,
+            args=() if st.session_state.submitted else (i,)
         )
 
         # 최종 제출 후에만 정답과 해설 공개
         if st.session_state.submitted:
 
-            if is_correct(selected, item["answer"]):
+            if is_correct(i):
                 st.success("⭕ 정답입니다!")
             else:
                 st.error(
@@ -542,7 +563,7 @@ if not st.session_state.submitted:
         render_question_group(0, 5)
 
         first_selected = all(
-            st.session_state.get(choice_key(i)) is not None
+            get_answer_index(i) is not None
             for i in range(5)
         )
 
@@ -574,7 +595,7 @@ if not st.session_state.submitted:
         render_question_group(5, 10)
 
         second_selected = all(
-            st.session_state.get(choice_key(i)) is not None
+            get_answer_index(i) is not None
             for i in range(5, 10)
         )
 
@@ -606,13 +627,10 @@ else:
         unsafe_allow_html=True
     )
 
-    # 수정된 공통 정답 판정 함수로 점수 계산
+    # 저장된 답안으로 10문제 채점
     score = sum(
-        is_correct(
-            st.session_state.get(choice_key(i)),
-            q["answer"]
-        )
-        for i, q in enumerate(questions)
+        is_correct(i)
+        for i in range(10)
     )
 
     st.markdown(f"""
