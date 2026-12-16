@@ -512,3 +512,18 @@ with row2[2]:
         st.session_state.quiz_round += 1
 
         st.rerun()
+        header {
+    display: none !important;
+}
+
+[data-testid="stHeader"] {
+    display: none !important;
+}
+
+.block-container {
+    padding-top: 0rem !important;
+}
+
+[data-testid="stAppViewContainer"] {
+    padding-top: 0 !important;
+}
