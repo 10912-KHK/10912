@@ -1,5 +1,4 @@
 
-
 import streamlit as st
 import requests
 from PIL import Image
@@ -163,10 +162,11 @@ questions = [
         "background": "✨ 우주 배경지식: 이 별은 너무 멀리 떨어져 있어 표면을 직접 촬영할 수 없습니다. 사진은 적외선 관측으로 포착한 주변 모습입니다."
     },
 
-    # 2번
+    # 2번 - 프록시마 센타우리 사진 수정
     {
         "q": "태양을 제외하고 지구에서 가장 가까운 별은 무엇일까?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg",
+        "fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Artist%27s_impression_of_the_planet_orbiting_Proxima_Centauri.jpg",
         "options": [
             "① 시리우스",
             "② 프록시마 센타우리",
@@ -208,10 +208,11 @@ questions = [
         "background": "✨ 우주 배경지식: 이 거대한 가스 기둥들의 길이는 수 광년에 이릅니다. 제임스 웹 망원경은 적외선 관측을 통해 두터운 먼지 기둥 내부의 아기 별들을 관측했습니다."
     },
 
-    # 5번
+    # 5번 - 지구 석양 사진 수정
     {
         "q": "지구의 석양은 붉은빛을 띤다. 그렇다면 화성의 석양은 어떤 색일까?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunset_from_Internation_space_station.jpg",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Sunset_from_Internation_space_station.jpg/1280px-Sunset_from_Internation_space_station.jpg",
+        "fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/Sunset_from_Internation_space_station.jpg",
         "options": [
             "① 붉은색",
             "② 푸른색",
@@ -221,7 +222,8 @@ questions = [
         "answer": "② 푸른색",
         "reason": "화성에서는 대기 중 먼지가 햇빛을 산란시키는 방식이 지구와 달라서, 해가 질 때 태양 주변이 푸른빛으로 보일 수 있어.",
         "background": "✨ 우주 배경지식: NASA의 큐리오시티 탐사선이 화성 표면에서 실제로 촬영한 석양이야. 화성에서는 푸른빛이 태양 주변에 더 가까이 모여 보이는 독특한 현상이 나타나.",
-        "mars_image": "https://commons.wikimedia.org/wiki/Special:FilePath/PIA19400-MarsCuriosityRover-GaleCrater-Sunset-20150415.jpg"
+        "mars_image": "https://images-assets.nasa.gov/image/PIA19401/PIA19401~orig.jpg",
+        "mars_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/PIA19400-MarsCuriosityRover-GaleCrater-Sunset-20150415.jpg"
     }
 ]
 
@@ -250,7 +252,10 @@ def render_question(i):
             unsafe_allow_html=True
         )
 
-        show_image(item["image"])
+        show_image(
+            item["image"],
+            item.get("fallback")
+        )
 
         selected = st.radio(
             "정답을 선택하세요:",
@@ -291,6 +296,7 @@ def render_question(i):
             if i == 4:
                 show_image(
                     item["mars_image"],
+                    item.get("mars_fallback"),
                     caption="🔵 화성의 실제 푸른 석양"
                 )
 
