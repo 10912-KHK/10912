@@ -1,4 +1,5 @@
 
+
 import streamlit as st
 import requests
 from PIL import Image
@@ -114,13 +115,6 @@ h1 {
     color: #ffffff !important;
 }
 
-/* 정답 안내 메시지 */
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] div,
-[data-testid="stAlert"] span {
-    color: #ffffff !important;
-}
-
 /* 완료 카드 */
 .finish-card {
     min-height: 450px;
@@ -153,25 +147,27 @@ h1 {
     font-weight: 900;
 }
 
-/* 정답 해설 및 배경지식 글씨 */
-[data-testid="stMarkdownContainer"] p,
-[data-testid="stMarkdownContainer"] h3,
-[data-testid="stMarkdownContainer"] h4,
-[data-testid="stAlert"] p,
-[data-testid="stAlert"] span,
-[data-testid="stAlert"] div {
-    color: #ffffff !important;
-}
-
-/* 해설 제목 */
+/* 정답 해설 제목 */
 [data-testid="stMarkdownContainer"] h3 {
-    color: #ffffff !important;
+    color: #17172b !important;
     font-weight: 800 !important;
 }
 
+/* 해설 본문 */
+[data-testid="stMarkdownContainer"] p {
+    color: #17172b !important;
+}
+
 /* 정답 및 오답 안내 */
+[data-testid="stAlert"] {
+    color: #17172b !important;
+}
+
+[data-testid="stAlert"] p,
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] div,
 [data-testid="stAlert"] * {
-    color: #ffffff !important;
+    color: #17172b !important;
 }
 
 </style>
