@@ -1,7 +1,4 @@
 
-
-
-
 import streamlit as st
 import requests
 from PIL import Image
@@ -270,7 +267,7 @@ questions = [
     # 2번 - 목성의 대적점
     {
         "q": "목성 표면의 거대한 붉은 점은 무엇일까?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Jupiter%27s_Great_Red_Spot_from_Voyager_1.jpg",
+        "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23606/PIA23606.jpg",
         "options": [
             "① 거대한 화산",
             "② 바다",
@@ -285,7 +282,7 @@ questions = [
     # 3번 - 금성
     {
         "q": "태양계에서 수성보다 태양에서 멀리 있지만, 표면 온도는 더 높은 행성은?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Venus-real_color.jpg",
+        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Venus_from_Mariner_10.jpg",
         "options": [
             "① 수성",
             "② 금성",
@@ -300,7 +297,7 @@ questions = [
     # 4번 - 토성의 육각형
     {
         "q": "토성의 북극에서 발견된 놀라운 구름 구조의 모양은?",
-        "image": "https://photojournal.jpl.nasa.gov/jpeg/PIA09187.jpg",
+        "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia10/pia10583/PIA10583.jpg",
         "options": [
             "① 완벽한 원",
             "② 정삼각형",
@@ -315,7 +312,7 @@ questions = [
     # 5번 - 중성자별
     {
         "q": "도시 하나 정도의 크기인데 태양보다 훨씬 무거운 별의 잔해는?",
-        "image": "https://commons.wikimedia.org/wiki/Special:FilePath/Neutron_star_illustration.jpg",
+        "image": "https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia23/pia23863/PIA23863.jpg",
         "options": [
             "① 백색왜성",
             "② 중성자별",
