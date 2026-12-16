@@ -2,10 +2,13 @@
 
 
 
+
 import streamlit as st
 import requests
 from PIL import Image
 from io import BytesIO
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 st.set_page_config(
     page_title="우주 천체 탐험 퀴즈",
@@ -44,17 +47,13 @@ h1 {
 
 /* 문제 카드 */
 [data-testid="stVerticalBlockBorderWrapper"] {
-    background: #fbfaff !important;
+    background: #111a35 !important;
     border: 2px solid #6654db !important;
     border-radius: 18px !important;
     padding: 12px !important;
 }
 
-/* 카드 안의 기본 글씨 */
-[data-testid="stVerticalBlockBorderWrapper"] {
-    color: #17172b !important;
-}
-
+/* 카드 안 글씨 */
 [data-testid="stVerticalBlockBorderWrapper"] p,
 [data-testid="stVerticalBlockBorderWrapper"] label,
 [data-testid="stVerticalBlockBorderWrapper"] h1,
@@ -62,9 +61,9 @@ h1 {
 [data-testid="stVerticalBlockBorderWrapper"] h3,
 [data-testid="stVerticalBlockBorderWrapper"] h4,
 [data-testid="stVerticalBlockBorderWrapper"] span,
-[data-testid="stVerticalBlockBorderWrapper"] div,
-[data-testid="stVerticalBlockBorderWrapper"] li {
-    color: #17172b !important;
+[data-testid="stVerticalBlockBorderWrapper"] li,
+[data-testid="stVerticalBlockBorderWrapper"] [data-testid="stMarkdownContainer"] {
+    color: #ffffff !important;
 }
 
 /* 문제 번호 태그 */
@@ -78,14 +77,13 @@ h1 {
     margin-bottom: 8px;
 }
 
-/* 문제 번호 내부 글씨 */
 .question-tag,
 .question-tag * {
     color: #ffffff !important;
 }
 
 .question-text {
-    color: #17172b !important;
+    color: #ffffff !important;
     font-size: 16px;
     font-weight: 750;
     line-height: 1.5;
@@ -97,7 +95,12 @@ h1 {
 [data-testid="stRadio"] label p,
 [data-testid="stRadio"] label span,
 [data-testid="stRadio"] label div {
-    color: #17172b !important;
+    color: #ffffff !important;
+}
+
+/* 라디오 버튼 안내 */
+[data-testid="stRadio"] {
+    color: #ffffff !important;
 }
 
 /* 버튼 */
@@ -110,7 +113,8 @@ h1 {
     min-height: 42px;
 }
 
-.stButton > button p {
+.stButton > button p,
+.stButton > button span {
     color: #ffffff !important;
 }
 
@@ -118,7 +122,7 @@ h1 {
 [data-testid="stAlert"] p,
 [data-testid="stAlert"] div,
 [data-testid="stAlert"] span {
-    color: #17172b !important;
+    color: #ffffff !important;
 }
 
 /* 완료 카드 */
@@ -136,12 +140,15 @@ h1 {
     align-items: center;
 }
 
-.finish-card h2 {
-    color: #ffe27a !important;
+.finish-card h2,
+.finish-card p,
+.finish-card div,
+.finish-card span {
+    color: #ffffff !important;
 }
 
-.finish-card p {
-    color: #ffffff !important;
+.finish-card h2 {
+    color: #ffe27a !important;
 }
 
 .score {
@@ -161,40 +168,85 @@ st.markdown(
 
 # ---------------- 이미지 로딩 ----------------
 
-def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
-    urls = [url]
+session = requests.Session()
 
-    if fallback_url:
-        urls.append(fallback_url)
+retry = Retry(
+    total=4,
+    connect=4,
+    read=4,
+    backoff_factor=1,
+    status_forcelist=[429, 500, 502, 503, 504],
+    allowed_methods=["GET"]
+)
+
+session.mount(
+    "https://",
+    HTTPAdapter(max_retries=retry)
+)
+
+
+@st.cache_data(ttl=86400, show_spinner=False)
+def get_image_data(urls):
+
+    errors = []
 
     for image_url in urls:
+
         try:
-            response = requests.get(
+            response = session.get(
                 image_url,
-                timeout=25,
+                timeout=(10, 30),
                 headers={
                     "User-Agent": "Mozilla/5.0",
                     "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8"
                 }
             )
+
             response.raise_for_status()
 
             image = Image.open(
                 BytesIO(response.content)
-            ).convert("RGB")
-
-            st.image(
-                image,
-                caption=caption,
-                use_container_width=True
             )
-            return
 
-        except Exception:
-            continue
+            image.verify()
 
-    st.warning("사진을 불러오지 못했습니다.")
-    st.markdown(f"[사진 원본 보기]({url})")
+            return response.content
+
+        except Exception as e:
+            errors.append(
+                f"{image_url}: {str(e)}"
+            )
+
+    raise RuntimeError(
+        "\n".join(errors)
+    )
+
+
+def show_image(url, fallback_url=None, caption="🔭 천체 이미지"):
+
+    urls = tuple(
+        u for u in [url, fallback_url] if u
+    )
+
+    try:
+        image_data = get_image_data(urls)
+
+        image = Image.open(
+            BytesIO(image_data)
+        ).convert("RGB")
+
+        st.image(
+            image,
+            caption=caption,
+            use_container_width=True
+        )
+
+    except Exception as e:
+
+        st.warning("사진을 불러오지 못했습니다.")
+
+        with st.expander("이미지 오류 확인"):
+            st.code(str(e))
 
 
 # ---------------- 퀴즈 데이터 ----------------
@@ -276,7 +328,7 @@ questions = [
         "answer": "② 푸른색",
         "reason": "화성에서는 대기 중 먼지가 햇빛을 산란시키는 방식이 지구와 달라서, 해가 질 때 태양 주변이 푸른빛으로 보일 수 있어.",
         "background": "✨ 우주 배경지식: NASA의 큐리오시티 탐사선이 화성 표면에서 실제로 촬영한 석양이야. 화성에서는 푸른빛이 태양 주변에 더 가까이 모여 보이는 독특한 현상이 나타나.",
-        "mars_image": "https://images-assets.nasa.gov/image/PIA19401/PIA19401~orig.jpg",
+        "mars_image": "https://images-assets.nasa.gov/image/PIA19400/PIA19400~orig.jpg",
         "mars_fallback": "https://commons.wikimedia.org/wiki/Special:FilePath/PIA19400-MarsCuriosityRover-GaleCrater-Sunset-20150415.jpg"
     }
 ]
